@@ -1,0 +1,743 @@
+% In this lecture, we tell four functions apart with one quantum query and then turn to
+% \emph{quantum phase estimation}: given a unitary $U$ and one of its eigenvectors, find the phase
+% $\theta$ of the eigenvalue $e^{2\pi i\theta}$. The circuit uses controlled powers of $U$ and the
+% inverse of the \emph{quantum Fourier transform}.
+
+\paragraph{Recap.} The costs of the classical and of the quantum walk search are
+\cref{thm:classical-cost-1029} and \cref{thm:qcost-1029}, and element distinctness with one
+collision takes $\bigO{n^{2/3}}$ queries (\cref{ex:ed-cost-1029}). This lecture is on
+\emph{quantum phase estimation}, and \cref{ex:reflect-1103} uses it for the reflection of the
+quantum walk search.
+
+\section{Finding One of Four Functions with One Query}
+
+Let $n = 2$. For $a, b \in \set{0,1}$ let $f_{ab} \colon \set{0,1}^2 \to \set{0,1}$ be the function
+that is $1$ only on the input $ab$:
+\begin{center}
+    \begin{tabular}{ccccc}
+        \toprule
+        $x$  & $f_{00}(x)$ & $f_{01}(x)$ & $f_{10}(x)$ & $f_{11}(x)$ \\ \midrule
+        $00$ & $1$         & $0$         & $0$         & $0$         \\
+        $01$ & $0$         & $1$         & $0$         & $0$         \\
+        $10$ & $0$         & $0$         & $1$         & $0$         \\
+        $11$ & $0$         & $0$         & $0$         & $1$         \\ \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{problem}[One of Four Functions]
+    Given one of the functions $f_{00}, f_{01}, f_{10}, f_{11}$ as a black box, find which one it is.
+\end{problem}
+
+The quantum query is $U_f \ket{x}\ket{y} = \ket{x}\ket{y \oplus f(x)}$ with two input qubits
+$\ket{x}$ and one output qubit $\ket{y}$ (\cref{fig:uf-0924}). The circuit of \cref{fig:fourfn-1103}
+makes one query and then applies a gate $V$ to the two input qubits.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.82, every node/.style={font=\small},
+            gate/.style={draw, fill=white, minimum size=6mm, inner sep=1pt},
+            meter/.style={draw, circle, fill=white, inner sep=1.5pt},
+        ]
+        % wires
+        \draw (0,2) -- (8.4,2);
+        \draw (0,1) -- (8.4,1);
+        \draw (0,0) -- (5.4,0);
+        \node[left] at (0,2) {$\ket{0}$};
+        \node[left] at (0,1) {$\ket{0}$};
+        \node[left] at (0,0) {$\ket{1}$};
+        \foreach \y in {0,1,2} {\node[gate] at (1.2,\y) {$H$};}
+        % query
+        \draw[fill=white] (2.8,-0.45) rectangle (4.0,2.45);
+        \node at (3.4,1) {$U_f$};
+        % the gate V and the measurements
+        \draw[fill=white] (5.5,0.55) rectangle (6.5,2.45);
+        \node at (6,1.5) {$V$};
+        \node[meter] at (7.5,2) {$M$};
+        \node[meter] at (7.5,1) {$M$};
+        \node[right] at (8.4,2) {$a$};
+        \node[right] at (8.4,1) {$b$};
+        % step markers
+        \draw[dashed] (2.0,-0.8) -- (2.0,2.8);
+        \draw[dashed] (4.75,-0.8) -- (4.75,2.8);
+        \node[draw, circle, inner sep=1pt] at (2.0,-1.15) {$1$};
+        \node[draw, circle, inner sep=1pt] at (4.75,-1.15) {$2$};
+    \end{tikzpicture}
+    \caption{One query finds which of the four functions $f_{ab}$ is in the black box. The third
+        qubit is not used after the query.}
+    \label{fig:fourfn-1103}
+\end{figure}
+
+\paragraph{The state after each step.} After the Hadamard gates (step 1) the state is
+\[\tfrac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right) \tfrac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)
+    \tfrac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)
+    = \tfrac{1}{2}\left(\ket{00} + \ket{01} + \ket{10} + \ket{11}\right)
+    \tfrac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right).\]
+The query flips the sign of $\ket{x}$ if $f(x) = 1$ and leaves the third qubit unchanged
+(\cref{fig:zf-1006}):
+$U_f \ket{x} \tfrac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)
+    = (-1)^{f(x)} \ket{x} \tfrac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)$.
+So after the query (step 2) the state is
+\[\tfrac{1}{2}\left((-1)^{f(00)}\ket{00} + (-1)^{f(01)}\ket{01} + (-1)^{f(10)}\ket{10}
+    + (-1)^{f(11)}\ket{11}\right) \tfrac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right).\]
+The third qubit is still in the state $\frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)$ and is not
+entangled with the first two qubits, so we set it aside.
+For $f = f_{ab}$ only the sign of $\ket{ab}$ is $-1$, and the first two qubits are in the state
+$\ket{\phi_{ab}}$:
+\begin{align*}
+    \ket{\phi_{00}} & = \tfrac{1}{2}\left(-\ket{00} + \ket{01} + \ket{10} + \ket{11}\right),
+                    & \ket{\phi_{01}}
+                    & = \tfrac{1}{2}\left(\ket{00} - \ket{01} + \ket{10} + \ket{11}\right), \\
+    \ket{\phi_{10}} & = \tfrac{1}{2}\left(\ket{00} + \ket{01} - \ket{10} + \ket{11}\right),
+                    & \ket{\phi_{11}}
+                    & = \tfrac{1}{2}\left(\ket{00} + \ket{01} + \ket{10} - \ket{11}\right).
+\end{align*}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:fourfn-1103}
+    Compute $\braket{\phi_{ab}}{\phi_{a'b'}}$ for all $a, b, a', b' \in \set{0,1}$. Show that the matrix
+    \[V = \frac{1}{2}
+        \begin{pmatrix}
+            -1 & 1  & 1  & 1  \\
+            1  & -1 & 1  & 1  \\
+            1  & 1  & -1 & 1  \\
+            1  & 1  & 1  & -1
+        \end{pmatrix}\]
+    is unitary and that
+    \[V \ket{\phi_{ab}} = \ket{ab}.\]
+    So the circuit of \cref{fig:fourfn-1103} finds $f$ with one query and with probability $1$. How
+    many queries does a classical algorithm need?
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    We write the states as column vectors with the entries in the order $00, 01, 10, 11$:
+    \[\ket{\phi_{00}} = \tfrac{1}{2}\begin{pmatrix} -1 \\ 1 \\ 1 \\ 1 \end{pmatrix}, \quad
+        \ket{\phi_{01}} = \tfrac{1}{2}\begin{pmatrix} 1 \\ -1 \\ 1 \\ 1 \end{pmatrix}, \quad
+        \ket{\phi_{10}} = \tfrac{1}{2}\begin{pmatrix} 1 \\ 1 \\ -1 \\ 1 \end{pmatrix}, \quad
+        \ket{\phi_{11}} = \tfrac{1}{2}\begin{pmatrix} 1 \\ 1 \\ 1 \\ -1 \end{pmatrix}.\]
+    \begin{enumerate}
+        \item \emph{The inner products.} Every entry is $\pm\frac{1}{2}$, so
+              $\braket{\phi_{ab}}{\phi_{ab}} = 4 \cdot \frac{1}{4} = 1$. Two different states differ
+              in sign in exactly two entries, the entries $ab$ and $a'b'$. The products of their entries
+              are $-\frac{1}{4}$ there and $+\frac{1}{4}$ in the other two positions, so
+              \[\braket{\phi_{ab}}{\phi_{a'b'}}
+                  = -\tfrac{1}{4} - \tfrac{1}{4} + \tfrac{1}{4} + \tfrac{1}{4} = 0
+                  \qquad \text{for } ab \neq a'b'.\]
+              For example $\braket{\phi_{00}}{\phi_{01}}
+                  = \frac{1}{4}\left((-1)(1) + (1)(-1) + (1)(1) + (1)(1)\right) = 0$.
+              So the four states are orthonormal.
+        \item \emph{$V$ is unitary.} The rows of $V$ are the bras $\bra{\phi_{00}}$, $\bra{\phi_{01}}$,
+              $\bra{\phi_{10}}$, $\bra{\phi_{11}}$, and $V$ is real and symmetric, so $V^\dagger = V$ and
+              the columns of $V$ are the kets $\ket{\phi_{ab}}$. The entry of $V^\dagger V = V V$ in row
+              $ab$ and column $a'b'$ is row $ab$ times column $a'b'$, which is
+              $\braket{\phi_{ab}}{\phi_{a'b'}}$. By step 1 this gives $V^\dagger V = I$.
+        \item \emph{$V\ket{\phi_{ab}} = \ket{ab}$.} The entry of $V \ket{\phi_{a'b'}}$ in row $ab$ is
+              $\braket{\phi_{ab}}{\phi_{a'b'}}$, which is $1$ for $ab = a'b'$ and $0$ otherwise. So
+              $V \ket{\phi_{a'b'}}$ is the basis vector $\ket{a'b'}$.
+        \item \emph{The circuit.} For $f = f_{ab}$ the first two qubits are in the state
+              $\ket{\phi_{ab}}$ after the query, $V$ maps it to $\ket{ab}$, and the measurement gives
+              $ab$ with probability $1$. The circuit makes one query.
+        \item \emph{Classical algorithms.} A query to $x$ answers $1$ only for $x = ab$. Three
+              queries are enough: ask three inputs; if one answer is $1$, that input is $ab$, and
+              otherwise $ab$ is the fourth input. Two queries are not enough: if both answers are $0$,
+              two of the four functions are still possible. So a classical algorithm needs $3$
+              queries in the worst case.
+    \end{enumerate}
+    With $\ket{h} = \frac{1}{2}\left(\ket{00} + \ket{01} + \ket{10} + \ket{11}\right)$ we have
+    $V = 2\ket{h}\bra{h} - I$, the diffusion operator of \cref{lem:diffusion-1006} for two qubits. So
+    this circuit is Grover's algorithm for $N = 4$ (\cref{fig:grover4-1006}).
+\end{wsolution}
+\end{exercisebox}
+
+The circuit works because the four states $\ket{\phi_{ab}}$ are orthonormal: a unitary maps them to
+the four basis states, and a measurement tells basis states apart. Phase estimation uses the same
+idea with $2^m$ orthonormal states.
+
+\section{The Phase Estimation Problem}
+
+Let $U$ be a unitary operating on $n$ qubits, an $N \times N$ matrix with $N = 2^n$ and
+$U^\dagger U = I$ (\cref{def:unitary-0915}). A vector $\ket{\psi} \neq 0$ is an \emph{eigenvector} of
+$U$ with \emph{eigenvalue} $\lambda$ if $U\ket{\psi} = \lambda\ket{\psi}$. We use without proof that a
+unitary $N \times N$ matrix has $N$ orthonormal eigenvectors $\ket{\psi_1}, \dots, \ket{\psi_N}$.
+
+We write $e^{i\varphi} = \cos\varphi + i\sin\varphi$ for a real number $\varphi$. Then
+$\abs{e^{i\varphi}} = 1$, $e^{ia}e^{ib} = e^{i(a+b)}$, $\overline{e^{i\varphi}} = e^{-i\varphi}$,
+$e^{2\pi i k} = 1$ for every integer $k$, $e^{\pi i} = -1$ and $e^{\pi i/2} = i$, and every complex
+number of absolute value $1$ is $e^{i\varphi}$ for exactly one $\varphi \in [0, 2\pi)$. We use these
+facts without proof. A \emph{controlled-$U$} gate maps $\ket{0}\ket{\psi}$ to $\ket{0}\ket{\psi}$ and
+$\ket{1}\ket{\psi}$ to $\ket{1}U\ket{\psi}$; the CNOT gate is controlled-$X$ (\cref{def:cnot-0915}).
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:unitary-eig-1103}
+    Let $U$ be unitary. Show that every eigenvalue $\lambda$ of $U$ has $\abs{\lambda} = 1$, so
+    $\lambda = e^{2\pi i\theta}$ for exactly one $\theta \in [0, 1)$. Show that two eigenvectors of
+    $U$ with different eigenvalues are orthogonal.
+\end{exercise}
+\tcblower
+\begin{proof}
+    \emph{Absolute value $1$.} Let $U\ket{\psi} = \lambda\ket{\psi}$ with $\ket{\psi} \neq 0$. A unitary
+    preserves the norm (\cref{thm:unitary-0915}), so
+    \[\norm{\ket{\psi}} = \norm{U\ket{\psi}} = \norm{\lambda\ket{\psi}}
+        = \abs{\lambda} \norm{\ket{\psi}},\]
+    and dividing by $\norm{\ket{\psi}} > 0$ gives $\abs{\lambda} = 1$. A complex number of absolute
+    value $1$ is $\cos\varphi + i\sin\varphi = e^{i\varphi}$ for exactly one angle
+    $\varphi \in [0, 2\pi)$, and we put $\theta = \sfrac{\varphi}{2\pi}$.
+
+    \emph{Orthogonal.} Let $U\ket{\psi} = \lambda\ket{\psi}$ and $U\ket{\chi} = \mu\ket{\chi}$ with
+    $\lambda \neq \mu$. Then
+    \[\braket{\psi}{\chi} = \bra{\psi} U^\dagger U \ket{\chi}
+        = \left(\lambda\ket{\psi}\right)^\dagger \mu\ket{\chi}
+        = \overline{\lambda}\,\mu\,\braket{\psi}{\chi}.\]
+    Since $\abs{\lambda} = 1$, we have $\overline{\lambda} = \sfrac{1}{\lambda}$, so
+    $\left(1 - \sfrac{\mu}{\lambda}\right)\braket{\psi}{\chi} = 0$. The first factor is not $0$
+    because $\mu \neq \lambda$. So $\braket{\psi}{\chi} = 0$.
+\end{proof}
+\end{exercisebox}
+
+So the eigenvalues of $U$ are $e^{2\pi i\theta_1}, \dots, e^{2\pi i\theta_N}$ with
+$\theta_j \in [0, 1)$:
+\[U\ket{\psi_j} = e^{2\pi i\theta_j}\ket{\psi_j}, \qquad j = 1, \dots, N.\]
+The number $\theta_j$ is the \emph{phase} of the eigenvector $\ket{\psi_j}$.
+
+\begin{problem}[Phase Estimation]\label{def:qpe-problem-1103}
+    The input is a unitary $U$ on $n$ qubits, given as a gate that can also be applied as a controlled
+    gate, and one of its eigenvectors $\ket{\psi}$, given as a state of $n$ qubits. Output the phase
+    $\theta \in [0, 1)$ with $U\ket{\psi} = e^{2\pi i\theta}\ket{\psi}$.
+\end{problem}
+
+\begin{example}\label{exa:phases-1103}
+    \leavevmode
+    \begin{enumerate}
+        \item $Z = \left(\begin{smallmatrix} 1 & 0 \\ 0 & -1 \end{smallmatrix}\right)$ has
+              $Z\ket{0} = \ket{0} = e^{2\pi i \cdot 0}\ket{0}$ and
+              $Z\ket{1} = -\ket{1} = e^{2\pi i \cdot \frac{1}{2}}\ket{1}$. So $\ket{0}$ has the phase
+              $\theta = 0$ and $\ket{1}$ has the phase $\theta = \frac{1}{2}$.
+        \item $P = \left(\begin{smallmatrix} 1 & 0 \\ 0 & i \end{smallmatrix}\right)$ has
+              $P\ket{1} = i\ket{1} = e^{2\pi i \cdot \frac{1}{4}}\ket{1}$. So $\ket{1}$ has the phase
+              $\theta = \frac{1}{4}$, and $\ket{0}$ has the phase $0$.
+        \item The phase flip $Z_f$ (\cref{fig:zf-1006}) has
+              $Z_f\ket{x} = (-1)^{f(x)}\ket{x} = e^{2\pi i \cdot \frac{f(x)}{2}}\ket{x}$. So every basis
+              state $\ket{x}$ is an eigenvector with the phase $\theta = \sfrac{f(x)}{2}$, and finding
+              the phase of $\ket{x}$ is the same as finding $f(x)$.
+    \end{enumerate}
+\end{example}
+
+\needspace{9\baselineskip} % keep the exercise and the start of its solution on one page
+\begin{exercisebox}
+\begin{exercise}\label{ex:xphase-1103}
+    What are the eigenvalues, the eigenvectors and the phases of the $X$ gate?
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    The $X$ gate swaps $\ket{0}$ and $\ket{1}$. For $\ket{+} = \frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$
+    and $\ket{-} = \frac{1}{\sqrt{2}}(\ket{0} - \ket{1})$ this gives
+    \[X\ket{+} = \tfrac{1}{\sqrt{2}}\left(\ket{1} + \ket{0}\right) = \ket{+},
+        \qquad
+        X\ket{-} = \tfrac{1}{\sqrt{2}}\left(\ket{1} - \ket{0}\right) = -\ket{-}.\]
+    So $\ket{+}$ is an eigenvector with eigenvalue $1 = e^{2\pi i \cdot 0}$ and phase $\theta = 0$, and
+    $\ket{-}$ is an eigenvector with eigenvalue $-1 = e^{2\pi i \cdot \frac{1}{2}}$ and phase
+    $\theta = \frac{1}{2}$. There are no others: if
+    $X\left(a\ket{+} + b\ket{-}\right) = \lambda\left(a\ket{+} + b\ket{-}\right)$, then $a = \lambda a$
+    and $-b = \lambda b$, so $\lambda = 1$ and $b = 0$, or $\lambda = -1$ and $a = 0$.
+\end{wsolution}
+\end{exercisebox}
+
+\section{The Phase Estimation Circuit}
+
+\subsection{Controlled Powers of \texorpdfstring{$U$}{U}}
+
+\begin{definition}[Controlled Power]\label{def:ctrlpower-1103}
+    The \textbf{controlled power} of $U$ with $m \geq 1$ control qubits is the linear map
+    $\Lambda_m(U)$ on $m + n$ qubits with
+    \[\Lambda_m(U) \ket{k}\ket{\psi} = \ket{k}\, U^k \ket{\psi}
+        \qquad \text{for } k \in \set{0, 1, \dots, 2^m - 1}\]
+    and every state $\ket{\psi}$ of $n$ qubits. Here $\ket{k}$ is the basis state of the $m$ control
+    qubits whose bit string $k_{m-1} \dots k_1 k_0$ is the number $k = \sum_{l=0}^{m-1} k_l 2^l$ in
+    binary.
+\end{definition}
+
+\begin{lemma}[Building the Controlled Power]\label{lem:ctrlpower-1103}
+    $\Lambda_m(U)$ is unitary. It is the product of the $m$ gates controlled-$U^{2^l}$,
+    $l = 0, \dots, m-1$, where the $\nth{l}$ gate applies $U^{2^l}$ to the second register if the
+    control bit $k_l$ is $1$ (\cref{fig:ctrlpower-1103}). This takes $2^m - 1$ applications of
+    controlled-$U$.
+\end{lemma}
+
+\begin{proof}
+    \emph{Unitary.} Let $\ket{x}$ and $\ket{x'}$ be basis states of the second register. The power
+    $U^k$ is unitary, because $(U^k)^\dagger U^k = (U^\dagger)^k U^k = I$. So the images of the basis
+    states $\ket{k}\ket{x}$ and $\ket{k'}\ket{x'}$ have the inner product
+    \[\braket{k}{k'} \cdot \bra{x} (U^k)^\dagger U^{k'} \ket{x'},\]
+    which is $0$ for $k \neq k'$ and $\bra{x} (U^k)^\dagger U^k \ket{x'} = \braket{x}{x'}$ for $k = k'$.
+    The images of the basis states are the columns of $\Lambda_m(U)$, and the entries of
+    $\Lambda_m(U)^\dagger \Lambda_m(U)$ are the inner products of the columns. So
+    $\Lambda_m(U)^\dagger \Lambda_m(U) = I$.
+
+    \emph{Product.} Since $k = \sum_{l} k_l 2^l$,
+    \[U^k = U^{k_0 2^0} \, U^{k_1 2^1} \cdots U^{k_{m-1} 2^{m-1}}
+        = \left(U^{2^0}\right)^{k_0} \left(U^{2^1}\right)^{k_1} \cdots
+        \left(U^{2^{m-1}}\right)^{k_{m-1}}.\]
+    The $\nth{l}$ factor is $U^{2^l}$ if $k_l = 1$ and $I$ if $k_l = 0$, which is what the gate
+    controlled-$U^{2^l}$ does on $\ket{k}\ket{\psi}$. The gate $U^{2^l}$ is $U$ applied $2^l$ times,
+    and $2^0 + 2^1 + \dots + 2^{m-1} = 2^m - 1$.
+\end{proof}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.82, every node/.style={font=\small},
+            gate/.style={draw, fill=white, minimum size=7mm, inner sep=2pt},
+            ctrl/.style={circle, fill, inner sep=1.3pt},
+        ]
+        % control wires
+        \draw (0,3.4) -- (8.2,3.4);
+        \draw (0,2.0) -- (8.2,2.0);
+        \draw (0,1.3) -- (8.2,1.3);
+        \node at (0.5,2.8) {$\vdots$};
+        \node at (7.7,2.8) {$\vdots$};
+        \node[left] at (0,3.4) {$\ket{k_{m-1}}$};
+        \node[left] at (0,2.0) {$\ket{k_1}$};
+        \node[left] at (0,1.3) {$\ket{k_0}$};
+        \node[right] at (8.2,3.4) {$\ket{k_{m-1}}$};
+        \node[right] at (8.2,2.0) {$\ket{k_1}$};
+        \node[right] at (8.2,1.3) {$\ket{k_0}$};
+        % second register
+        \draw[line width=1.2pt] (0,0) -- (8.2,0);
+        \node[left] at (0,0) {$\ket{\psi}$};
+        \node[right] at (8.2,0) {$U^k\ket{\psi}$};
+        % gates
+        \node[gate] (u0) at (1.6,0) {$U^{2^0}$};
+        \node[gate] (u1) at (3.4,0) {$U^{2^1}$};
+        \node[fill=white] at (5.0,0) {$\cdots$};
+        \node[gate] (um) at (6.5,0) {$U^{2^{m-1}}$};
+        \node[ctrl] (c0) at (1.6,1.3) {};
+        \node[ctrl] (c1) at (3.4,2.0) {};
+        \node[ctrl] (cm) at (6.5,3.4) {};
+        \draw (c0) -- (u0);
+        \draw (c1) -- (u1);
+        \draw (cm) -- (um);
+    \end{tikzpicture}
+    \caption{The controlled power $\Lambda_m(U)$: the control bit $k_l$ decides whether $U^{2^l}$ is
+        applied to the second register (thick wire, $n$ qubits).}
+    \label{fig:ctrlpower-1103}
+\end{figure}
+
+\subsection{The Circuit}
+
+The circuit of \cref{fig:qpe-1103} has a control register of $m$ qubits in the state $\ket{0^m}$ and
+a second register of $n$ qubits in the eigenvector $\ket{\psi}$. It applies $H^{\otimes m}$ to the
+control register, then the controlled power $\Lambda_m(U)$, then an operation on the control register
+that we still have to find (the box `?'), and measures the control register.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.82, every node/.style={font=\small},
+            gate/.style={draw, fill=white, minimum size=7mm, inner sep=2pt},
+            meter/.style={draw, circle, fill=white, inner sep=1.5pt},
+            ctrl/.style={circle, fill, inner sep=1.3pt},
+        ]
+        % registers
+        \draw[line width=1.2pt] (0,1.7) -- (9.2,1.7);
+        \draw[line width=1.2pt] (0,0) -- (6.2,0);
+        \node[left] at (0,1.7) {$\ket{0^m}$};
+        \node[left] at (0,0) {$\ket{\psi}$};
+        \draw (0.3,1.55) -- (0.5,1.85);
+        \node[above] at (0.4,1.8) {\scriptsize $m$};
+        \draw (0.3,-0.15) -- (0.5,0.15);
+        \node[above] at (0.4,0.1) {\scriptsize $n$};
+        % gates
+        \node[gate] at (1.5,1.7) {$H^{\otimes m}$};
+        \node[ctrl] (c) at (3.7,1.7) {};
+        \node[gate, minimum width=11mm, minimum height=9mm] (u) at (3.7,0) {$U^k$};
+        \draw (c) -- (u);
+        \node[above] at (3.7,1.75) {$k$};
+        \node[gate, minimum width=11mm, minimum height=9mm] at (6.4,1.7) {?};
+        \node[meter] at (8.1,1.7) {$M$};
+        \node[right] at (9.2,1.7) {$j$};
+        \node[right] at (6.2,0) {$\ket{\psi}$};
+        % step markers
+        \draw[dashed] (2.6,-0.9) -- (2.6,2.6);
+        \draw[dashed] (5.0,-0.9) -- (5.0,2.6);
+        \node[draw, circle, inner sep=1pt] at (2.6,-1.25) {$1$};
+        \node[draw, circle, inner sep=1pt] at (5.0,-1.25) {$2$};
+    \end{tikzpicture}
+    \caption{The phase estimation circuit. The upper wire is the control register of $m$ qubits and
+        the lower wire is the second register of $n$ qubits. The controlled power $\Lambda_m(U)$
+        applies $U^k$ when the control register is in $\ket{k}$. The box `?' is found in
+        \cref{ex:qft-1103}.}
+    \label{fig:qpe-1103}
+\end{figure}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:qpe-states-1103}
+    Let $U\ket{\psi} = e^{2\pi i\theta}\ket{\psi}$. Show that the state of the circuit of
+    \cref{fig:qpe-1103} is
+    \[\frac{1}{\sqrt{2^m}} \sum_{k=0}^{2^m - 1} \ket{k}\ket{\psi} \quad \text{after step 1,}
+        \qquad
+        \frac{1}{\sqrt{2^m}} \sum_{k=0}^{2^m - 1} e^{2\pi i k\theta} \ket{k}\ket{\psi}
+        \quad \text{after step 2.}\]
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    \emph{Step 1.} By \cref{lem:wh-0924} with $x = 0^m$, the Hadamard gates map $\ket{0^m}$ to the
+    equal superposition of all $m$-bit strings. Reading a bit string as the number $k$ that it
+    represents, this is $\frac{1}{\sqrt{2^m}} \sum_{k=0}^{2^m-1} \ket{k}$. The second register is
+    unchanged.
+
+    \emph{Step 2.} Every application of $U$ multiplies $\ket{\psi}$ by $e^{2\pi i\theta}$, so
+    $U^k\ket{\psi} = \left(e^{2\pi i\theta}\right)^k \ket{\psi} = e^{2\pi i k\theta}\ket{\psi}$ and
+    \[\Lambda_m(U)\ket{k}\ket{\psi} = \ket{k}\, U^k\ket{\psi} = e^{2\pi i k\theta}\ket{k}\ket{\psi}.\]
+    By linearity, applying $\Lambda_m(U)$ to the state after step 1 gives
+    $\frac{1}{\sqrt{2^m}} \sum_{k} e^{2\pi i k\theta}\ket{k}\ket{\psi}$.
+\end{wsolution}
+\end{exercisebox}
+
+After step 2 the second register is still in the state $\ket{\psi}$, and the phases
+$e^{2\pi i k\theta}$ sit on the basis states of the control register.
+
+\subsection{Phases of the Form \texorpdfstring{$j / 2^m$}{j/2\textasciicircum m}}
+
+In this lecture we assume that
+\[\theta = \frac{j}{2^m} \qquad \text{for an integer } j \in \set{0, 1, \dots, 2^m - 1}.\]
+Let $\omega = e^{2\pi i / 2^m}$. Then $e^{2\pi i k\theta} = e^{2\pi i jk / 2^m} = \omega^{jk}$, and
+after step 2 the control register is in the state
+\[\ket{\phi_j} = \frac{1}{\sqrt{2^m}} \sum_{k=0}^{2^m - 1} \omega^{jk} \ket{k}.\]
+
+\paragraph{Roots of unity.} Let $M \geq 1$ and $\omega = e^{2\pi i / M}$. The equation $z^M = 1$ has
+the $M$ solutions
+\[\omega^k = e^{2\pi i k / M}, \qquad k = 0, 1, \dots, M - 1,\]
+the $M$-th \emph{roots of unity} (\cref{fig:roots-1103}): $\left(\omega^k\right)^M = e^{2\pi i k} = 1$,
+these are $M$ different points of the unit circle, and a polynomial of degree $M$ has at most $M$
+roots. We use that $\omega^M = 1$ and $\overline{\omega^k} = \omega^{-k}$.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=1.45, every node/.style={font=\small},
+            point/.style={circle, fill, inner sep=1.5pt}]
+        \draw[->] (-1.5,0) -- (1.9,0) node[right] {real};
+        \draw[->] (0,-1.4) -- (0,1.5) node[above] {imaginary};
+        \draw (0,0) circle (1);
+        \draw (0,0) -- (45:1);
+        \draw[->] (0.42,0) arc (0:45:0.42);
+        \node at (22.5:0.66) {$\frac{2\pi}{8}$};
+        \foreach \k/\lab/\anc in {
+                0/{$\omega^0 = 1$}/{south west},
+                1/{$\omega$}/{south west},
+                2/{$\omega^2 = i$}/{south west},
+                3/{$\omega^3$}/{south east},
+                4/{$\omega^4 = -1$}/{south east},
+                5/{$\omega^5$}/{north east},
+                6/{$\omega^6 = -i$}/{north west},
+                7/{$\omega^7$}/{north west}} {
+                \node[point] at (45*\k:1) {};
+                \node[anchor=\anc] at (45*\k:1.03) {\lab};
+            }
+    \end{tikzpicture}
+    \caption{The eight solutions of $z^8 = 1$ are the powers of $\omega = e^{2\pi i/8}$.}
+    \label{fig:roots-1103}
+\end{figure}
+
+\begin{lemma}[Sums of Roots of Unity]\label{lem:roots-1103}
+    Let $M \geq 1$, let $\omega = e^{2\pi i / M}$ and let $l$ be an integer. Then
+    \[\sum_{k=0}^{M-1} \omega^{kl} =
+        \begin{cases}
+            M & \text{if } M \text{ divides } l, \\
+            0 & \text{otherwise.}
+        \end{cases}\]
+\end{lemma}
+
+\begin{proof}
+    Let $r = \omega^l = e^{2\pi i l / M}$, so that the sum is $\sum_{k=0}^{M-1} r^k$. If $M$ divides
+    $l$, then $r = e^{2\pi i \cdot (l/M)} = 1$ and the sum is $M$. Otherwise $\sfrac{l}{M}$ is not an
+    integer, so $r \neq 1$. Multiplying out,
+    \[(r - 1) \sum_{k=0}^{M-1} r^k = r^M - 1 = \left(\omega^M\right)^l - 1 = 0,\]
+    and dividing by $r - 1 \neq 0$ shows that the sum is $0$.
+\end{proof}
+
+\needspace{9\baselineskip} % keep the exercise and the start of its solution on one page
+\begin{exercisebox}
+\begin{exercise}\label{ex:qft-1103}
+    Which operation $W$ must stand in the box `?' of \cref{fig:qpe-1103} so that for
+    $\theta = \sfrac{j}{2^m}$ the measurement gives $j$? Let $M = 2^m$. Show that
+    \begin{enumerate}
+        \item the states $\ket{\phi_0}, \ket{\phi_1}, \dots, \ket{\phi_{M-1}}$ are orthonormal,
+        \item the $M \times M$ matrix $W^\dagger$ with $W^\dagger\ket{j} = \ket{\phi_j}$ for all $j$,
+              \[W^\dagger = \frac{1}{\sqrt{M}}
+                  \begin{pmatrix}
+                      1      & 1            & 1               & \cdots & 1                   \\
+                      1      & \omega       & \omega^2        & \cdots & \omega^{M-1}        \\
+                      1      & \omega^2     & \omega^4        & \cdots & \omega^{2(M-1)}     \\
+                      1      & \omega^3     & \omega^6        & \cdots & \omega^{3(M-1)}     \\
+                      \vdots & \vdots       & \vdots          &        & \vdots              \\
+                      1      & \omega^{M-1} & \omega^{2(M-1)} & \cdots & \omega^{(M-1)(M-1)}
+                  \end{pmatrix},\]
+              is unitary,
+        \item the matrix $W = \left(W^\dagger\right)^\dagger$ is unitary and $W\ket{\phi_j} = \ket{j}$.
+    \end{enumerate}
+    So with $W$ in the box the circuit outputs $j$ with probability $1$, and $\theta = \sfrac{j}{2^m}$.
+\end{exercise}
+\tcblower
+\begin{proof}
+    \emph{Part 1.} The bra $\bra{\phi_j}$ has the entries $\overline{\omega^{jk}} = \omega^{-jk}$
+    divided by $\sqrt{M}$, so
+    \[\braket{\phi_j}{\phi_{j'}} = \frac{1}{M} \sum_{k=0}^{M-1} \omega^{-jk}\, \omega^{j'k}
+        = \frac{1}{M} \sum_{k=0}^{M-1} \omega^{k(j' - j)}.\]
+    By \cref{lem:roots-1103} with $l = j' - j$ the sum is $M$ if $M$ divides $j' - j$ and $0$
+    otherwise. Since $0 \leq j, j' \leq M - 1$, we have $\abs{j' - j} < M$, so $M$ divides $j' - j$
+    only for $j = j'$. So $\braket{\phi_j}{\phi_{j'}}$ is $1$ for $j = j'$ and $0$ for $j \neq j'$.
+
+    \emph{Part 2.} Column $j$ of $W^\dagger$ is the vector $W^\dagger\ket{j} = \ket{\phi_j}$, whose
+    entry in row $k$ is $\sfrac{\omega^{jk}}{\sqrt{M}}$; this is the matrix of the statement. Write
+    $F = W^\dagger$. The entry of $F^\dagger F$ in row $j$ and column $j'$ is the inner product of the
+    columns $j$ and $j'$ of $F$, which is $\braket{\phi_j}{\phi_{j'}}$. By part 1, $F^\dagger F = I$.
+
+    \emph{Part 3.} Since $W = F^\dagger$, part 2 says $W F = I$, and so
+    \[W\ket{\phi_j} = W F \ket{j} = \ket{j}.\]
+    The entry of $W$ in row $j$ and column $k$ is $\sfrac{\omega^{-jk}}{\sqrt{M}}$, the conjugate of
+    the entry of $F$ in row $k$ and column $j$. So the entry of $W^\dagger W = F F^\dagger$ in row
+    $k$ and column $k'$ is
+    \[\sum_{j=0}^{M-1} \frac{\omega^{jk}}{\sqrt{M}} \cdot \frac{\omega^{-jk'}}{\sqrt{M}}
+        = \frac{1}{M} \sum_{j=0}^{M-1} \omega^{j(k - k')},\]
+    which is $1$ for $k = k'$ and $0$ for $k \neq k'$, as in part 1. So $W^\dagger W = I$.
+
+    \emph{The circuit.} By \cref{ex:qpe-states-1103} the state after step 2 is
+    $\ket{\phi_j}\ket{\psi}$. Applying $W$ to the control register gives $\ket{j}\ket{\psi}$, and
+    measuring the control register gives $j$ with probability $1$.
+\end{proof}
+\end{exercisebox}
+
+As in \cref{ex:fourfn-1103}, orthonormal states are mapped to basis states: there
+$V\ket{\phi_{ab}} = \ket{ab}$, here $W\ket{\phi_j} = \ket{j}$.
+
+\section{The Quantum Fourier Transform}
+
+\begin{definition}[Quantum Fourier Transform]\label{def:qft-1103}
+    For $M \geq 1$ and $\omega = e^{2\pi i / M}$, the \textbf{quantum Fourier transform}
+    $\mathrm{QFT}_M$ is the matrix with $M$ rows and $M$ columns and
+    \[\mathrm{QFT}_M \ket{j} = \frac{1}{\sqrt{M}} \sum_{k=0}^{M-1} \omega^{jk} \ket{k}
+        \qquad \text{for } j = 0, 1, \dots, M - 1.\]
+    Its entry in row $k$ and column $j$ is $\sfrac{\omega^{jk}}{\sqrt{M}}$.
+\end{definition}
+
+The proof of \cref{ex:qft-1103} does not use that $M$ is a power of $2$, so $\mathrm{QFT}_M$ is
+unitary for every $M \geq 1$. For $M = 2^m$ the matrix $W^\dagger$ is $\mathrm{QFT}_{2^m}$, and the
+box `?' is the \emph{inverse} quantum Fourier transform:
+\[W^\dagger = \mathrm{QFT}_{2^m}, \qquad W = \mathrm{QFT}_{2^m}^\dagger = \mathrm{QFT}_{2^m}^{-1}.\]
+
+\begin{example}\label{exa:qft-small-1103}
+    \leavevmode
+    \begin{enumerate}
+        \item $M = 2$: $\omega = e^{\pi i} = -1$, so
+              $\mathrm{QFT}_2 = \frac{1}{\sqrt{2}}
+                  \left(\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\right) = H$.
+        \item $M = 4$: $\omega = e^{2\pi i/4} = i$, with the powers $\omega^0 = 1$, $\omega^1 = i$,
+              $\omega^2 = -1$, $\omega^3 = -i$ and $\omega^4 = 1$. Exponents count modulo $4$, for
+              example $\omega^6 = \omega^2 = -1$ and $\omega^9 = \omega = i$. So
+              \[\mathrm{QFT}_4 = \frac{1}{2}
+                  \begin{pmatrix}
+                      1 & 1  & 1  & 1  \\
+                      1 & i  & -1 & -i \\
+                      1 & -1 & 1  & -1 \\
+                      1 & -i & -1 & i
+                  \end{pmatrix},
+                  \qquad
+                  \mathrm{QFT}_4^{-1} = \mathrm{QFT}_4^\dagger = \frac{1}{2}
+                  \begin{pmatrix}
+                      1 & 1  & 1  & 1  \\
+                      1 & -i & -1 & i  \\
+                      1 & -1 & 1  & -1 \\
+                      1 & i  & -1 & -i
+                  \end{pmatrix}.\]
+    \end{enumerate}
+\end{example}
+
+\begin{theorem}[Phase Estimation for Phases $j / 2^m$]\label{thm:qpe-1103}
+    Let $U$ be a unitary on $n$ qubits and let $\ket{\psi}$ be an eigenvector of $U$ with eigenvalue
+    $e^{2\pi i\theta}$, where $\theta = \sfrac{j}{2^m}$ for an integer $j \in \set{0, \dots, 2^m - 1}$.
+    The circuit of \cref{fig:qpe-1103} with $\mathrm{QFT}_{2^m}^{-1}$ in the box maps
+    $\ket{0^m}\ket{\psi}$ to $\ket{j}\ket{\psi}$, so the measurement gives $j$ with probability $1$. It
+    uses $2^m - 1$ applications of controlled-$U$.
+\end{theorem}
+
+\begin{proof}
+    The state after step 2 is $\ket{\phi_j}\ket{\psi}$ (\cref{ex:qpe-states-1103}), and
+    $\mathrm{QFT}_{2^m}^{-1} = W$ maps $\ket{\phi_j}$ to $\ket{j}$ (\cref{ex:qft-1103}). The only
+    applications of $U$ are in $\Lambda_m(U)$, which takes $2^m - 1$ of them (\cref{lem:ctrlpower-1103}).
+\end{proof}
+
+\begin{example}[One Control Qubit]\label{exa:qpe-m1-1103}
+    Let $m = 1$ and let $U\ket{\psi} = \pm\ket{\psi}$, so $\theta = 0$ or $\theta = \frac{1}{2}$. Then
+    $\mathrm{QFT}_2^{-1} = H$ and the circuit is: $H$ on the control qubit, controlled-$U$, $H$ on the
+    control qubit, measure.
+    \begin{enumerate}
+        \item After the first $H$: $\frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)\ket{\psi}$.
+        \item After controlled-$U$:
+              $\frac{1}{\sqrt{2}}\left(\ket{0}\ket{\psi} + \ket{1} U\ket{\psi}\right)
+                  = \frac{1}{\sqrt{2}}\left(\ket{0} \pm \ket{1}\right)\ket{\psi}$.
+        \item After the second $H$ (\cref{ex:hback-0924}): $\ket{0}\ket{\psi}$ for the eigenvalue $1$
+              and $\ket{1}\ket{\psi}$ for the eigenvalue $-1$.
+    \end{enumerate}
+    So the output is $j = 0$ for $\theta = 0$ and $j = 1$ for $\theta = \frac{1}{2}$. Deutsch's
+    algorithm (\cref{fig:deutsch-0924}) has this shape. Let $c = f(0) \oplus f(1)$. On the states
+    $\ket{x}\ket{\psi}$ with $\ket{\psi} = \frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)$ the
+    query $U_f$ is the gate controlled-$X^c$ times the sign $(-1)^{f(0)}$, the phase of
+    $\ket{\psi}$ for $U = X^c$ is $\sfrac{c}{2}$ (\cref{ex:xphase-1103}), and the output is $c$.
+\end{example}
+
+\begin{example}[Two Control Qubits]\label{exa:qpe-m2-1103}
+    Let $m = 2$, $U = P = \left(\begin{smallmatrix} 1 & 0 \\ 0 & i \end{smallmatrix}\right)$ and
+    $\ket{\psi} = \ket{1}$, with the phase $\theta = \frac{1}{4} = \frac{1}{2^2}$
+    (\cref{exa:phases-1103}), so $j = 1$. The controlled power is controlled-$P$ with the control bit
+    $k_0$ and controlled-$P^2$ with the control bit $k_1$ (\cref{fig:qpe-m2-1103}). We write the basis
+    states of the control register as $\ket{0} = \ket{00}$, $\ket{1} = \ket{01}$, $\ket{2} = \ket{10}$
+    and $\ket{3} = \ket{11}$.
+    \begin{enumerate}
+        \item After the Hadamard gates:
+              $\frac{1}{2}\left(\ket{0} + \ket{1} + \ket{2} + \ket{3}\right)\ket{1}$.
+        \item After the controlled power, since $P^k\ket{1} = i^k\ket{1}$:
+              \[\tfrac{1}{2}\left(\ket{0} + i\ket{1} - \ket{2} - i\ket{3}\right)\ket{1}
+                  = \ket{\phi_1}\ket{1},\]
+              because $\omega = i$ for $M = 4$.
+        \item After $\mathrm{QFT}_4^{-1}$ (\cref{exa:qft-small-1103}) the control register is in
+              \[\frac{1}{2}
+                  \begin{pmatrix}
+                      1 & 1  & 1  & 1  \\
+                      1 & -i & -1 & i  \\
+                      1 & -1 & 1  & -1 \\
+                      1 & i  & -1 & -i
+                  \end{pmatrix}
+                  \cdot \frac{1}{2} \begin{pmatrix} 1 \\ i \\ -1 \\ -i \end{pmatrix}
+                  = \frac{1}{4}
+                  \begin{pmatrix}
+                      1 + i - 1 - i \\ 1 + 1 + 1 + 1 \\ 1 - i - 1 + i \\ 1 - 1 + 1 - 1
+                  \end{pmatrix}
+                  = \begin{pmatrix} 0 \\ 1 \\ 0 \\ 0 \end{pmatrix} = \ket{1} = \ket{01}.\]
+    \end{enumerate}
+    The measurement gives $j = 1$, so $\theta = \sfrac{1}{4}$.
+\end{example}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.82, every node/.style={font=\small},
+            gate/.style={draw, fill=white, minimum size=6mm, inner sep=1pt},
+            meter/.style={draw, circle, fill=white, inner sep=1.5pt},
+            ctrl/.style={circle, fill, inner sep=1.3pt},
+        ]
+        \draw (0,2) -- (9.6,2);
+        \draw (0,1) -- (9.6,1);
+        \draw (0,0) -- (5.6,0);
+        \node[left] at (0,2) {$k_1$: $\ket{0}$};
+        \node[left] at (0,1) {$k_0$: $\ket{0}$};
+        \node[left] at (0,0) {$\ket{1}$};
+        \node[gate] at (1.2,2) {$H$};
+        \node[gate] at (1.2,1) {$H$};
+        \node[ctrl] (c0) at (2.8,1) {};
+        \node[gate] (p) at (2.8,0) {$P$};
+        \draw (c0) -- (p);
+        \node[ctrl] (c1) at (4.4,2) {};
+        \node[gate] (pp) at (4.4,0) {$P^2$};
+        \draw (c1) -- (pp);
+        \draw[fill=white] (6.0,0.55) rectangle (7.7,2.45);
+        \node at (6.85,1.5) {$\mathrm{QFT}_4^{-1}$};
+        \node[meter] at (8.7,2) {$M$};
+        \node[meter] at (8.7,1) {$M$};
+        \node[right] at (9.6,2) {$0$};
+        \node[right] at (9.6,1) {$1$};
+        \node[right] at (5.6,0) {$\ket{1}$};
+    \end{tikzpicture}
+    \caption{Phase estimation with $m = 2$ control qubits for the gate $P$ and its eigenvector
+        $\ket{1}$ (\cref{exa:qpe-m2-1103}).}
+    \label{fig:qpe-m2-1103}
+\end{figure}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:superposition-1103}
+    Let $\ket{\psi_1}$ and $\ket{\psi_2}$ be eigenvectors of $U$ of norm $1$ with the phases
+    $\sfrac{j_1}{2^m} \neq \sfrac{j_2}{2^m}$, and let the second register start in the state
+    $c_1\ket{\psi_1} + c_2\ket{\psi_2}$ with $\abs{c_1}^2 + \abs{c_2}^2 = 1$ instead of an eigenvector
+    (it has norm $1$, since $\ket{\psi_1}$ and $\ket{\psi_2}$ are orthogonal by \cref{ex:unitary-eig-1103}).
+    What does the circuit of \cref{thm:qpe-1103} output?
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    It outputs $j_1$ with probability $\abs{c_1}^2$ and $j_2$ with probability $\abs{c_2}^2$.
+    \begin{enumerate}
+        \item Before the measurement the circuit is a product of unitary gates, so it is a linear
+              map $E$. By \cref{thm:qpe-1103}, $E\ket{0^m}\ket{\psi_1} = \ket{j_1}\ket{\psi_1}$ and
+              $E\ket{0^m}\ket{\psi_2} = \ket{j_2}\ket{\psi_2}$.
+        \item By linearity,
+              \[E\ket{0^m}\left(c_1\ket{\psi_1} + c_2\ket{\psi_2}\right)
+                  = c_1\ket{j_1}\ket{\psi_1} + c_2\ket{j_2}\ket{\psi_2}.\]
+        \item Write $\ket{\psi_1} = \sum_x a_x\ket{x}$ and $\ket{\psi_2} = \sum_x b_x\ket{x}$ with
+              $\sum_x \abs{a_x}^2 = \sum_x \abs{b_x}^2 = 1$. Since $j_1 \neq j_2$, the basis states
+              $\ket{j_1}\ket{x}$ and $\ket{j_2}\ket{x}$ are all different. Measuring all qubits gives
+              $(j_1, x)$ with probability $\abs{c_1 a_x}^2$ and $(j_2, x)$ with probability
+              $\abs{c_2 b_x}^2$. So the control register shows $j_1$ with probability
+              $\sum_x \abs{c_1 a_x}^2 = \abs{c_1}^2$ and $j_2$ with probability $\abs{c_2}^2$.
+    \end{enumerate}
+    So the circuit also works on a state that is not an eigenvector: it outputs the phase of one of
+    the eigenvectors in the superposition.
+\end{wsolution}
+\end{exercisebox}
+
+\section{Application: The Reflection in the Quantum Walk Search}
+
+One round of the quantum walk search needs a reflection about the state $\ket{U}$ of
+\cref{def:qstates-1029}. It is done with phase estimation. In this
+section $A$ is the unitary whose phases are estimated, and
+$Z_0 = I - 2\ket{0^m}\bra{0^m}$ is the phase flip about $0^m$ on the control register, so $-Z_0$
+keeps $\ket{0^m}$ and flips the sign of every other basis state.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:reflect-1103}
+    Let $A$ be a unitary on $n$ qubits with orthonormal eigenvectors
+    $\ket{\psi_1}, \dots, \ket{\psi_N}$. Let $\ket{\psi_1}$ have the eigenvalue $1$, and for
+    $r \geq 2$ let $\ket{\psi_r}$ have the eigenvalue $e^{2\pi i j_r / 2^m}$ with an integer
+    $j_r \in \set{1, \dots, 2^m - 1}$. Let $E$ be the phase estimation circuit of \cref{thm:qpe-1103}
+    for $A$ without the measurement. Show that for every state $\ket{\phi}$ of $n$ qubits
+    \[E^{-1} \left(-Z_0 \otimes I\right) E \, \ket{0^m}\ket{\phi}
+        = \ket{0^m} \left(2\ket{\psi_1}\bra{\psi_1} - I\right) \ket{\phi}.\]
+    So with the control register in $\ket{0^m}$, the circuit ``estimate the phase, flip the sign
+    unless the control register is $0^m$, undo the phase estimation'' reflects the second register
+    about $\ket{\psi_1}$. How many controlled applications of $A$ and $A^{-1}$ does it use?
+\end{exercise}
+\tcblower
+\begin{proof}
+    \emph{Step 1: eigenvectors.} By \cref{thm:qpe-1103},
+    $E\ket{0^m}\ket{\psi_1} = \ket{0^m}\ket{\psi_1}$, because the phase of $\ket{\psi_1}$ is
+    $\sfrac{0}{2^m}$, and
+    $E\ket{0^m}\ket{\psi_r} = \ket{j_r}\ket{\psi_r}$ for $r \geq 2$.
+
+    \emph{Step 2: the sign flip.} Since $j_r \neq 0$ for $r \geq 2$,
+    \[\left(-Z_0 \otimes I\right)\ket{0^m}\ket{\psi_1} = \ket{0^m}\ket{\psi_1},
+        \qquad
+        \left(-Z_0 \otimes I\right)\ket{j_r}\ket{\psi_r} = -\ket{j_r}\ket{\psi_r}.\]
+
+    \emph{Step 3: undoing the phase estimation.} $E$ is unitary, so $E^{-1}$ maps
+    $E\ket{0^m}\ket{\psi_r}$ back to $\ket{0^m}\ket{\psi_r}$. By linearity, the three steps together
+    map
+    \[\ket{0^m}\ket{\psi_1} \longmapsto \ket{0^m}\ket{\psi_1},
+        \qquad
+        \ket{0^m}\ket{\psi_r} \longmapsto -\ket{0^m}\ket{\psi_r} \quad (r \geq 2).\]
+
+    \emph{Step 4: every state.} Write $\ket{\phi} = \sum_{r=1}^{N} c_r \ket{\psi_r}$, where
+    $c_1 = \braket{\psi_1}{\phi}$. By linearity and step 3 the circuit maps $\ket{0^m}\ket{\phi}$ to
+    \[\ket{0^m}\Bigl(c_1\ket{\psi_1} - \sum_{r \geq 2} c_r\ket{\psi_r}\Bigr)
+        = \ket{0^m}\left(2c_1\ket{\psi_1} - \ket{\phi}\right)
+        = \ket{0^m}\left(2\ket{\psi_1}\bra{\psi_1} - I\right)\ket{\phi}.\]
+
+    \emph{The count.} $E$ uses $2^m - 1$ controlled applications of $A$ (\cref{thm:qpe-1103}) and
+    $E^{-1}$ uses the same gates backwards, so $2^m - 1$ controlled applications of $A^{-1}$. The
+    total is $2\left(2^m - 1\right)$.
+\end{proof}
+\end{exercisebox}
+
+\paragraph{Back to the quantum walk.} We use the following without proof. For the walk on a graph
+with spectral gap $\delta$ (\cref{def:gap-1029}) there is a unitary on the two registers of
+\cref{def:qstates-1029}, the \emph{walk operator}, that is built from a constant number of steps of
+the walk. The state $\ket{U}$ is an eigenvector of the walk operator with the phase $0$, and the
+other eigenvectors that matter for the search have phases at distance at least $c\sqrt{\delta}$ from
+$0$ and from $1$, for a constant $c > 0$. So phase estimation with $2^m$ of order
+$\sfrac{1}{\sqrt{\delta}}$ tells these phases from the phase $0$. These phases need not be multiples
+of $\sfrac{1}{2^m}$; then the circuit errs with a small probability, which we do not analyse. With
+the walk operator as $A$, the circuit of \cref{ex:reflect-1103} reflects about $\ket{U}$ with about
+$\sfrac{1}{\sqrt{\delta}}$ steps of the walk. This is the factor $\frac{1}{\sqrt{\delta}}$ of the
+update cost in \cref{thm:qcost-1029}.

@@ -1,0 +1,551 @@
+% In this lecture, two parties who share an entangled pair of qubits use it as a resource. With
+% \emph{superdense coding} one qubit carries two classical bits, and with \emph{quantum
+% teleportation} two classical bits carry one qubit.
+
+\section{Entanglement as a Resource}
+
+Two parties, Alice and Bob, are far apart. Before they separated they prepared two qubits in the
+Bell state
+\[\ket{\phi^+} = \frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right),\]
+which is entangled (\cref{ex:bell-0915}). Alice took the first qubit and Bob the second
+(\cref{fig:shared-1117}). We say that they \emph{share a Bell pair}. Each of them can apply gates
+to their own qubit and measure it, but cannot touch the other qubit.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[every node/.style={font=\small}]
+        \draw (-1.2,-0.9) rectangle (1.2,0.5);
+        \draw (6.3,-0.9) rectangle (8.7,0.5);
+        \node[above] at (0,0.5) {Alice};
+        \node[above] at (7.5,0.5) {Bob};
+        \draw[dashed] (0,0) -- (7.5,0);
+        \node[above] at (3.75,0) {$\ket{\phi^+} = \frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right)$};
+        \fill (0,0) circle (3pt);
+        \fill (7.5,0) circle (3pt);
+        \node at (0,-0.5) {first qubit};
+        \node at (7.5,-0.5) {second qubit};
+    \end{tikzpicture}
+    \caption{Alice and Bob share a Bell pair: each of them holds one qubit of $\ket{\phi^+}$.}
+    \label{fig:shared-1117}
+\end{figure}
+
+\paragraph{Preparing the pair.} The circuit of \cref{fig:bellpair-1117} applies $H$ to the first
+qubit of $\ket{00}$ and then a CNOT gate with the first qubit as control.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.82,
+            gate/.style={draw, fill=white, minimum size=6mm, inner sep=1pt},
+        ]
+        \draw (0,1) -- (4,1);
+        \draw (0,0) -- (4,0);
+        \node[left] at (0,1) {$\ket{0}$};
+        \node[left] at (0,0) {$\ket{0}$};
+        \node[gate] at (1.2,1) {$H$};
+        \filldraw (2.6,1) circle (2pt);
+        \draw (2.6,1) -- (2.6,-0.25);
+        \draw (2.6,0) circle (0.25);
+        \node[right] at (4,1) {to Alice};
+        \node[right] at (4,0) {to Bob};
+    \end{tikzpicture}
+    \caption{The circuit that prepares the Bell pair.}
+    \label{fig:bellpair-1117}
+\end{figure}
+
+\needspace{10\baselineskip} % keep the exercise and the start of its solution on one page
+\begin{exercisebox}
+\begin{exercise}\label{ex:bellpair-1117}
+    Compute $\mathrm{CNOT}\,(H \otimes I)\ket{00}$, the output of the circuit of
+    \cref{fig:bellpair-1117}.
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    \begin{enumerate}
+        \item By \cref{eq:mixed-0915,eq:hadamard-0915},
+              $(H \otimes I)\ket{00} = H\ket{0} \otimes \ket{0}
+                  = \frac{1}{\sqrt{2}}\left(\ket{00} + \ket{10}\right)$.
+        \item The CNOT gate maps $\ket{a}\ket{b}$ to $\ket{a}\ket{b \oplus a}$
+              (\cref{def:cnot-0915}), so it leaves $\ket{00}$ and maps $\ket{10}$ to $\ket{11}$.
+              By linearity,
+              \[\mathrm{CNOT}\,(H \otimes I)\ket{00}
+                  = \frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right) = \ket{\phi^+}.\]
+    \end{enumerate}
+\end{wsolution}
+\end{exercisebox}
+
+\paragraph{The $Z$ gate.} Besides the $X$ gate (\cref{fig:xh-0915}) we use the \emph{Pauli $Z$
+gate}, with $Z\ket{0} = \ket{0}$ and $Z\ket{1} = -\ket{1}$:
+\[Z = \sigma_z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix},
+    \qquad
+    Z\left(\alpha\ket{0} + \beta\ket{1}\right) = \alpha\ket{0} - \beta\ket{1}.\]
+Both $X$ and $Z$ are real and symmetric with $X^2 = Z^2 = I$, so they are unitary. For a bit $a$
+we write $Z^a$ for the gate that is $Z$ if $a = 1$ and $I$ if $a = 0$, and $X^b$ in the same way.
+
+\begin{definition}[Bell States]\label{def:bellstates-1117}
+    Let $a, b \in \set{0,1}$. The \textbf{Bell state} $\ket{\beta_{ab}}$ is the state that we get
+    from $\ket{\phi^+}$ when we apply $Z^a$ and then $X^b$ to the first qubit:
+    \[\ket{\beta_{ab}} = \left(X^b Z^a \otimes I\right)\ket{\phi^+}
+        = \frac{1}{\sqrt{2}}\left(\ket{b}\ket{0} + (-1)^a \ket{1 \oplus b}\ket{1}\right).\]
+\end{definition}
+
+The second form follows from \cref{eq:mixed-0915}: $Z^a$ multiplies the term whose first qubit is
+$\ket{1}$ by $(-1)^a$, and $X^b$ maps $\ket{0}$ to $\ket{b}$ and $\ket{1}$ to $\ket{1 \oplus b}$.
+The four states are
+\begin{center}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{cll}
+        $ab$ & gate on the first qubit & $\ket{\beta_{ab}}$                                                   \\
+        \hline
+        $00$ & $I$                     & $\frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right) = \ket{\phi^+}$ \\
+        $01$ & $X$                     & $\frac{1}{\sqrt{2}}\left(\ket{10} + \ket{01}\right)$                \\
+        $10$ & $Z$                     & $\frac{1}{\sqrt{2}}\left(\ket{00} - \ket{11}\right)$                \\
+        $11$ & $XZ$                    & $\frac{1}{\sqrt{2}}\left(\ket{10} - \ket{01}\right)$                \\
+    \end{tabular}
+\end{center}
+So Alice alone, with a gate on her qubit, turns the shared pair into any of the four Bell states.
+
+\needspace{10\baselineskip} % keep the exercise and the start of its solution on one page
+\begin{exercisebox}
+\begin{exercise}\label{ex:bellbasis-1117}\label{lem:bellbasis-1117}
+    Show that the four Bell states are orthonormal: $\braket{\beta_{ab}}{\beta_{a'b'}}$ is $1$ if
+    $ab = a'b'$ and $0$ otherwise. So they form a basis of $\mathbb{C}^4$.
+\end{exercise}
+\tcblower
+\begin{proof}
+    By \cref{def:bellstates-1117},
+    $\ket{\beta_{a0}} = \frac{1}{\sqrt{2}}\left(\ket{00} + (-1)^a\ket{11}\right)$ and
+    $\ket{\beta_{a1}} = \frac{1}{\sqrt{2}}\left(\ket{10} + (-1)^a\ket{01}\right)$. The states
+    $\ket{00}, \ket{01}, \ket{10}, \ket{11}$ are orthonormal.
+    \begin{enumerate}
+        \item \emph{Same $b$.} For $b = 0$ and for $b = 1$,
+              \[\braket{\beta_{ab}}{\beta_{a'b}} = \frac{1}{2}\left(1 + (-1)^{a + a'}\right),\]
+              which is $1$ if $a = a'$ and $0$ if $a \neq a'$.
+        \item \emph{Different $b$.} A state $\ket{\beta_{a0}}$ contains only $\ket{00}$ and
+              $\ket{11}$, and a state $\ket{\beta_{a'1}}$ only $\ket{01}$ and $\ket{10}$. So
+              $\braket{\beta_{a0}}{\beta_{a'1}} = 0$.
+        \item \emph{Basis.} If $\sum_{a,b} c_{ab}\ket{\beta_{ab}} = 0$, the inner product with
+              $\ket{\beta_{a'b'}}$ gives $c_{a'b'} = 0$. So the four states are linearly
+              independent, and four linearly independent vectors of $\mathbb{C}^4$ form a basis.
+              \qedhere
+    \end{enumerate}
+\end{proof}
+\end{exercisebox}
+
+\section{Superdense Coding}
+
+Alice has two classical bits $a$ and $b$ and wants Bob to learn both, but she may send him only
+one qubit. With a shared Bell pair this is possible.
+
+\needspace{9\baselineskip} % keep the steps of the protocol on one page
+\paragraph{The protocol.} Alice and Bob share $\ket{\phi^+}$ (\cref{fig:superdense-1117}).
+\begin{enumerate}
+    \item Alice applies $Z$ to her qubit if $a = 1$, and then $X$ to her qubit if $b = 1$.
+    \item Alice sends her qubit to Bob. Now Bob has both qubits.
+    \item Bob applies a CNOT gate with Alice's qubit as control and his own qubit as target, and
+          then $H$ to Alice's qubit. This is the circuit of \cref{fig:bellpair-1117} run backwards.
+    \item Bob measures both qubits.
+\end{enumerate}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.82,
+            gate/.style={draw, fill=white, minimum size=6mm, inner sep=1pt},
+            meter/.style={draw, circle, fill=white, inner sep=1.5pt},
+            every node/.style={font=\small},
+        ]
+        % quantum wires up to the measurements, classical wires after them
+        \draw (0,1) -- (8,1);
+        \draw (0,0) -- (8,0);
+        \draw[double, double distance=1.2pt] (8,1) -- (9.4,1);
+        \draw[double, double distance=1.2pt] (8,0) -- (9.4,0);
+        \draw[decorate, decoration={brace, amplitude=5pt}] (-0.2,-0.2) -- (-0.2,1.2)
+        node[midway, left=6pt] {$\ket{\phi^+}$};
+        % Alice
+        \node[gate] at (1.2,1) {$Z^a$};
+        \node[gate] at (2.6,1) {$X^b$};
+        \node at (1.9,2) {Alice};
+        % sending
+        \draw[dashed] (3.8,-0.6) -- (3.8,2.3);
+        \node at (3.8,-0.9) {Alice sends her qubit};
+        % Bob
+        \filldraw (5,1) circle (2pt);
+        \draw (5,1) -- (5,-0.25);
+        \draw (5,0) circle (0.25);
+        \node[gate] at (6.4,1) {$H$};
+        \node[meter] at (8,1) {$M$};
+        \node[meter] at (8,0) {$M$};
+        \node at (6.4,2) {Bob};
+        \node[right] at (9.4,1) {$a$};
+        \node[right] at (9.4,0) {$b$};
+    \end{tikzpicture}
+    \caption{Superdense coding. The top wire is Alice's qubit and the bottom wire is Bob's qubit.
+        Double lines carry classical bits.}
+    \label{fig:superdense-1117}
+\end{figure}
+
+\needspace{10\baselineskip} % keep the exercise and the start of its solution on one page
+\begin{exercisebox}
+\begin{exercise}\label{ex:superdense-1117}\label{thm:superdense-1117}
+    In the circuit of \cref{fig:superdense-1117}, what does Bob's measurement give? Show that it
+    gives the two bits $ab$ with probability $1$, for each of the four inputs $ab$. So one qubit
+    and a shared Bell pair transmit two classical bits.
+\end{exercise}
+\tcblower
+\begin{proof}
+    \begin{enumerate}
+        \item \emph{Alice's gates.} By \cref{def:bellstates-1117}, after step 1 the two qubits are
+              in the state
+              \[\left(X^b Z^a \otimes I\right)\ket{\phi^+} = \ket{\beta_{ab}}
+                  = \frac{1}{\sqrt{2}}\left(\ket{b}\ket{0} + (-1)^a \ket{1 \oplus b}\ket{1}\right).\]
+              Sending a qubit does not change the state.
+        \item \emph{The CNOT gate.} It maps $\ket{b}\ket{0}$ to $\ket{b}\ket{b}$ and
+              $\ket{1 \oplus b}\ket{1}$ to
+              $\ket{1 \oplus b}\ket{1 \oplus 1 \oplus b} = \ket{1 \oplus b}\ket{b}$. So the state is
+              \[\mathrm{CNOT}\,\ket{\beta_{ab}}
+                  = \frac{1}{\sqrt{2}}\left(\ket{b} + (-1)^a\ket{1 \oplus b}\right) \otimes \ket{b}.\]
+        \item \emph{The Hadamard gate.} For $b = 0$ the first qubit is in the state
+              $\frac{1}{\sqrt{2}}\left(\ket{0} + (-1)^a\ket{1}\right) = H\ket{a}$
+              (\cref{eq:hadamard-0924}). For $b = 1$ it is in the state
+              $\frac{1}{\sqrt{2}}\left(\ket{1} + (-1)^a\ket{0}\right)
+                  = (-1)^a\,\frac{1}{\sqrt{2}}\left(\ket{0} + (-1)^a\ket{1}\right) = (-1)^a H\ket{a}$.
+              In both cases this is $(-1)^{ab} H\ket{a}$, and $H H\ket{a} = \ket{a}$
+              (\cref{lem:hh-0915}). So after step 3 the state is
+              \begin{equation}\label{eq:bellcircuit-1117}
+                  (H \otimes I)\,\mathrm{CNOT}\,\ket{\beta_{ab}} = (-1)^{ab}\ket{ab}.
+              \end{equation}
+        \item \emph{The measurement.} The only nonzero amplitude is the one of $\ket{ab}$, so the
+              measurement gives $ab$ with probability $\abs{(-1)^{ab}}^2 = 1$
+              (\cref{def:qubit-0915}).
+    \end{enumerate}
+    The states of the four cases are
+    \begin{center}
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{cllr}
+            $ab$ & after step 1                                         & after the CNOT gate                                       & after $H$   \\
+            \hline
+            $00$ & $\frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right)$ & $\frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)\ket{0}$ & $\ket{00}$  \\
+            $01$ & $\frac{1}{\sqrt{2}}\left(\ket{10} + \ket{01}\right)$ & $\frac{1}{\sqrt{2}}\left(\ket{1} + \ket{0}\right)\ket{1}$ & $\ket{01}$  \\
+            $10$ & $\frac{1}{\sqrt{2}}\left(\ket{00} - \ket{11}\right)$ & $\frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)\ket{0}$ & $\ket{10}$  \\
+            $11$ & $\frac{1}{\sqrt{2}}\left(\ket{10} - \ket{01}\right)$ & $\frac{1}{\sqrt{2}}\left(\ket{1} - \ket{0}\right)\ket{1}$ & $-\ket{11}$ \\
+        \end{tabular}
+    \end{center}
+    For $ab = 11$ the final state is $-\ket{11}$. The factor $-1$ multiplies the whole state (a
+    \emph{global phase}). A measurement depends only on the absolute values of the amplitudes, so
+    it gives the same outcome as for $\ket{11}$.
+\end{proof}
+\end{exercisebox}
+
+\begin{example}\label{exa:superdense-1117}
+    Let $ab = 10$.
+    \begin{enumerate}
+        \item Alice applies $Z$ to her qubit (and no $X$), which gives
+              $\frac{1}{\sqrt{2}}\left(\ket{00} - \ket{11}\right)$, and sends the qubit.
+        \item Bob's CNOT gate leaves $\ket{00}$ and maps $\ket{11}$ to $\ket{10}$, so the state is
+              $\frac{1}{\sqrt{2}}\left(\ket{00} - \ket{10}\right)
+                  = \frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)\ket{0}$.
+        \item $H$ maps $\frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)$ to $\ket{1}$, so the state
+              is $\ket{10}$.
+        \item Bob measures $10$, so he reads $a = 1$ and $b = 0$.
+    \end{enumerate}
+\end{example}
+
+\needspace{10\baselineskip} % keep the exercise and the start of its solution on one page
+\begin{exercisebox}
+\begin{exercise}\label{ex:nohadamard-1117}
+    Suppose that Bob measures both qubits right after he receives Alice's qubit, without the CNOT
+    and Hadamard gates. What does he learn about $a$ and $b$? What does he learn if he applies the
+    CNOT gate but skips the Hadamard gate?
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    In both cases he learns $b$ and nothing about $a$.
+    \begin{enumerate}
+        \item \emph{No gates.} The state is
+              $\ket{\beta_{ab}} = \frac{1}{\sqrt{2}}\left(\ket{b}\ket{0} + (-1)^a \ket{1 \oplus b}\ket{1}\right)$.
+              The measurement gives the two bits $b\,0$ with probability $\sfrac{1}{2}$ and the two
+              bits $(1 \oplus b)\,1$ with probability $\sfrac{1}{2}$. In both outcomes the XOR of
+              the two measured bits is $b$. The probabilities are the same for $a = 0$ and
+              $a = 1$, so the outcome says nothing about $a$.
+        \item \emph{Only the CNOT gate.} By step 2 of the solution of \cref{ex:superdense-1117}
+              the state is
+              $\frac{1}{\sqrt{2}}\left(\ket{b} + (-1)^a\ket{1 \oplus b}\right) \otimes \ket{b}$.
+              The second qubit gives $b$ with probability $1$. The first qubit gives $0$ or $1$
+              with probability $\sfrac{1}{2}$ each, for $a = 0$ and for $a = 1$.
+    \end{enumerate}
+    The bit $a$ is stored in the sign $(-1)^a$ between the two terms, and a measurement does not
+    see a sign. The Hadamard gate turns the sign into the bit $a$.
+\end{wsolution}
+\end{exercisebox}
+
+The pair was prepared before Alice knew $a$ and $b$, so the qubit that Bob held from the start
+carries no information about them. Without a shared pair one qubit can carry at most one
+classical bit; we do not prove this.
+
+\section{Measuring One Qubit}
+
+So far all qubits, or a whole register, were measured at the end of a circuit
+(\cref{def:qubit-0915}). In the next protocol Alice measures her qubits and Bob's qubit is used
+afterwards, so we need the state that such a measurement leaves.
+
+\begin{definition}[Measuring the First Qubit]\label{def:partial-1117}
+    Write a state of $n$ qubits as
+    \[\ket{\psi} = \sum_{c \in \set{0,1}} \, \sum_{x \in \set{0,1}^{n-1}} \alpha_{cx}\ket{c}\ket{x}
+        = \ket{0}\ket{\phi_0} + \ket{1}\ket{\phi_1},
+        \qquad
+        \ket{\phi_c} = \sum_{x \in \set{0,1}^{n-1}} \alpha_{cx}\ket{x}.\]
+    \textbf{Measuring the first qubit} gives the outcome $c \in \set{0,1}$ with probability
+    $\norm{\ket{\phi_c}}^2$, and after the outcome $c$ the $n$ qubits are in the state
+    \[\frac{1}{\norm{\ket{\phi_c}}}\,\ket{c}\ket{\phi_c}.\]
+    The same rule holds for any set of measured qubits: write
+    $\ket{\psi} = \sum_{c} \ket{\psi_c}$, where $\ket{\psi_c}$ collects the terms in which the
+    measured qubits have the values $c$. Then the outcome is $c$ with probability
+    $\norm{\ket{\psi_c}}^2$, and it leaves the state $\ket{\psi_c} / \norm{\ket{\psi_c}}$.
+\end{definition}
+
+The vectors $\ket{\phi_c}$ need not have norm $1$, and an outcome $c$ with
+$\norm{\ket{\phi_c}} = 0$ does not occur. The next lemma shows that this rule agrees with the
+measurement of all qubits.
+
+\begin{lemma}[Measuring in Two Stages]\label{lem:partial-1117}
+    In \cref{def:partial-1117} we have
+    \[\norm{\ket{\phi_c}}^2 = \sum_{x \in \set{0,1}^{n-1}} \abs{\alpha_{cx}}^2,\]
+    which is the probability that a measurement of all $n$ qubits gives a string that starts with
+    $c$. If the first qubit is measured and then all qubits are measured, the result is $cx$ with
+    probability $\abs{\alpha_{cx}}^2$, as for one measurement of all qubits.
+\end{lemma}
+
+\begin{proof}
+    The states $\ket{x}$ are orthonormal, so $\norm{\ket{\phi_c}}^2 = \sum_x \abs{\alpha_{cx}}^2$.
+    By \cref{def:qubit-0915}, a measurement of all qubits gives $cx$ with probability
+    $\abs{\alpha_{cx}}^2$, and the sum over $x$ is the probability of a string that starts with
+    $c$. After the outcome $c$ of the first measurement, the state is
+    $\sum_x \frac{\alpha_{cx}}{\norm{\ket{\phi_c}}}\ket{c}\ket{x}$, so the second measurement gives
+    $cx$ with probability $\sfrac{\abs{\alpha_{cx}}^2}{\norm{\ket{\phi_c}}^2}$. The probability of
+    $c$ and then $cx$ is the product
+    \[\norm{\ket{\phi_c}}^2 \cdot \frac{\abs{\alpha_{cx}}^2}{\norm{\ket{\phi_c}}^2}
+        = \abs{\alpha_{cx}}^2. \qedhere\]
+\end{proof}
+
+\begin{example}\label{exa:partial-1117}
+    Let $\ket{\psi} = \frac{1}{\sqrt{2}}\ket{00} + \frac{1}{2}\ket{01} + \frac{1}{2}\ket{11}$. We
+    measure the first qubit.
+    \begin{enumerate}
+        \item Collect the terms by the first qubit:
+              $\ket{\psi} = \ket{0}\ket{\phi_0} + \ket{1}\ket{\phi_1}$ with
+              $\ket{\phi_0} = \frac{1}{\sqrt{2}}\ket{0} + \frac{1}{2}\ket{1}$ and
+              $\ket{\phi_1} = \frac{1}{2}\ket{1}$.
+        \item The norms are $\norm{\ket{\phi_0}}^2 = \frac{1}{2} + \frac{1}{4} = \frac{3}{4}$ and
+              $\norm{\ket{\phi_1}}^2 = \frac{1}{4}$.
+        \item So the outcome is $0$ with probability $\frac{3}{4}$, and it leaves the state
+              \[\frac{2}{\sqrt{3}}\,\ket{0}\ket{\phi_0}
+                  = \ket{0}\left(\sqrt{\tfrac{2}{3}}\,\ket{0} + \sqrt{\tfrac{1}{3}}\,\ket{1}\right).\]
+              The outcome is $1$ with probability $\frac{1}{4}$, and it leaves the state
+              $2\ket{1}\ket{\phi_1} = \ket{11}$.
+    \end{enumerate}
+    For the Bell pair,
+    $\ket{\phi^+} = \ket{0}\left(\frac{1}{\sqrt{2}}\ket{0}\right) + \ket{1}\left(\frac{1}{\sqrt{2}}\ket{1}\right)$.
+    If Alice measures her qubit, she gets $0$ or $1$ with probability $\sfrac{1}{2}$ each, and the
+    pair is left in $\ket{00}$ or $\ket{11}$. A later measurement of Bob's qubit gives the same bit.
+\end{example}
+
+\section{Quantum Teleportation}
+
+Alice has a qubit in a state $\ket{\psi} = \alpha\ket{0} + \beta\ket{1}$ and wants Bob to have a
+qubit in this state. She does not know $\alpha$ and $\beta$, and she cannot find them out, since a
+measurement of her qubit gives only one bit. She may send Bob only classical bits. Again they
+share a Bell pair.
+
+\needspace{11\baselineskip} % keep the steps of the protocol on one page
+\paragraph{The protocol.} There are three qubits, in this order: Alice's \emph{data qubit} in the
+state $\ket{\psi}$, Alice's half of the Bell pair, and Bob's half (\cref{fig:teleport-1117}).
+\begin{enumerate}
+    \item Alice applies a CNOT gate with the data qubit as control and her half of the pair as
+          target, and then $H$ to the data qubit.
+    \item Alice measures her two qubits. Let $c$ be the outcome of the data qubit and $d$ the
+          outcome of her half of the pair.
+    \item Alice sends the two classical bits $c$ and $d$ to Bob.
+    \item Bob applies $X$ to his qubit if $d = 1$, and then $Z$ to his qubit if $c = 1$.
+\end{enumerate}
+Steps 1 and 2 are what Bob does in superdense coding, now done by Alice on her two qubits.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.82,
+            gate/.style={draw, fill=white, minimum size=6mm, inner sep=1pt},
+            meter/.style={draw, circle, fill=white, inner sep=1.5pt},
+            cl/.style={double, double distance=1.2pt},
+            every node/.style={font=\small},
+        ]
+        % quantum wires
+        \draw (0,2.6) -- (4.4,2.6);
+        \draw (0,1.4) -- (4.4,1.4);
+        \draw (0,0) -- (9.2,0);
+        \node[left] at (0,2.6) {$\ket{\psi}$};
+        \draw[decorate, decoration={brace, amplitude=5pt}] (-0.2,-0.2) -- (-0.2,1.6)
+        node[midway, left=6pt] {$\ket{\phi^+}$};
+        % Alice's gates
+        \filldraw (1.4,2.6) circle (2pt);
+        \draw (1.4,2.6) -- (1.4,1.15);
+        \draw (1.4,1.4) circle (0.25);
+        \node[gate] at (2.8,2.6) {$H$};
+        % classical wires from the measurements to Bob's gates
+        \draw[cl] (4.4,2.6) -- (7.6,2.6) -- (7.6,0);
+        \draw[cl] (4.4,1.4) -- (6.1,1.4) -- (6.1,0);
+        \node[meter] at (4.4,2.6) {$M$};
+        \node[meter] at (4.4,1.4) {$M$};
+        \node[above] at (5.6,2.6) {$c$};
+        \node[above] at (5.25,1.4) {$d$};
+        % Bob's gates
+        \node[gate] at (6.1,0) {$X^d$};
+        \node[gate] at (7.6,0) {$Z^c$};
+        \node[right] at (9.2,0) {$\ket{\psi}$};
+        % who holds what
+        \draw[dashed] (0.4,0.7) -- (9.2,0.7);
+        \node[right] at (8.1,1.7) {Alice};
+        \node[right] at (8.1,-0.7) {Bob};
+    \end{tikzpicture}
+    \caption{Quantum teleportation. The two top wires are Alice's qubits and the bottom wire is
+        Bob's qubit. The double lines are the classical bits $c$ and $d$ that Alice sends.}
+    \label{fig:teleport-1117}
+\end{figure}
+
+\needspace{10\baselineskip} % keep the exercise and the start of its solution on one page
+\begin{exercisebox}
+\begin{exercise}\label{ex:teleport-1117}\label{thm:teleport-1117}
+    Show that in the circuit of \cref{fig:teleport-1117} each of the four outcomes $cd$ of Alice's
+    measurement has probability $\sfrac{1}{4}$, and that for every outcome Bob's qubit is in the
+    state $\ket{\psi} = \alpha\ket{0} + \beta\ket{1}$ after step 4.
+\end{exercise}
+\tcblower
+\begin{proof}
+    \begin{enumerate}
+        \item \emph{The start.} The three qubits are in the state
+              \[\ket{\psi} \otimes \ket{\phi^+}
+                  = \frac{1}{\sqrt{2}}\left(\alpha\ket{000} + \alpha\ket{011} + \beta\ket{100} + \beta\ket{111}\right).\]
+        \item \emph{The CNOT gate.} It flips the second qubit in the terms whose first qubit is
+              $1$:
+              \[\frac{1}{\sqrt{2}}\left(\alpha\ket{000} + \alpha\ket{011} + \beta\ket{110} + \beta\ket{101}\right).\]
+        \item \emph{The Hadamard gate.} On the first qubit it replaces $\ket{0}$ by
+              $\frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$ and $\ket{1}$ by
+              $\frac{1}{\sqrt{2}}(\ket{0} - \ket{1})$:
+              \[\frac{1}{2}\left(\alpha\ket{000} + \alpha\ket{100} + \alpha\ket{011} + \alpha\ket{111}
+                  + \beta\ket{010} - \beta\ket{110} + \beta\ket{001} - \beta\ket{101}\right).\]
+        \item \emph{Collecting the terms by the first two qubits.} The state is
+              \begin{equation}\label{eq:teleport-1117}
+                  \begin{aligned}
+                      \frac{1}{2}\Big( & \ket{00}\left(\alpha\ket{0} + \beta\ket{1}\right)
+                      + \ket{01}\left(\alpha\ket{1} + \beta\ket{0}\right)                    \\
+                                       & + \ket{10}\left(\alpha\ket{0} - \beta\ket{1}\right)
+                      + \ket{11}\left(\alpha\ket{1} - \beta\ket{0}\right)\Big)
+                      = \frac{1}{2}\sum_{c, d \in \set{0,1}} \ket{cd}\ket{\chi_{cd}},
+                  \end{aligned}
+              \end{equation}
+              where $\ket{\chi_{cd}} = \alpha\ket{d} + (-1)^c\beta\ket{1 \oplus d}$.
+        \item \emph{Alice's measurement.} Each $\ket{\chi_{cd}}$ has norm
+              $\sqrt{\abs{\alpha}^2 + \abs{\beta}^2} = 1$. By \cref{def:partial-1117}, the
+              measurement gives $cd$ with probability
+              $\norm{\frac{1}{2}\ket{\chi_{cd}}}^2 = \frac{1}{4}$ and leaves the state
+              $\ket{cd}\ket{\chi_{cd}}$. So Bob's qubit is in the state $\ket{\chi_{cd}}$.
+        \item \emph{Bob's gates.} $X^d$ maps $\ket{\chi_{cd}}$ to
+              $\alpha\ket{0} + (-1)^c\beta\ket{1}$: for $d = 0$ nothing changes, and for $d = 1$
+              the gate $X$ swaps $\ket{1}$ and $\ket{0}$. Then $Z^c$ multiplies the amplitude of
+              $\ket{1}$ by $(-1)^c$, which gives
+              $\alpha\ket{0} + (-1)^{2c}\beta\ket{1} = \ket{\psi}$.
+    \end{enumerate}
+    The four cases are
+    \begin{center}
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{clll}
+            $cd$ & Bob's qubit after step 2       & Bob applies   & Bob's qubit after step 4       \\
+            \hline
+            $00$ & $\alpha\ket{0} + \beta\ket{1}$ & nothing       & $\alpha\ket{0} + \beta\ket{1}$ \\
+            $01$ & $\alpha\ket{1} + \beta\ket{0}$ & $X$           & $\alpha\ket{0} + \beta\ket{1}$ \\
+            $10$ & $\alpha\ket{0} - \beta\ket{1}$ & $Z$           & $\alpha\ket{0} + \beta\ket{1}$ \\
+            $11$ & $\alpha\ket{1} - \beta\ket{0}$ & $X$, then $Z$ & $\alpha\ket{0} + \beta\ket{1}$ \\
+        \end{tabular}
+    \end{center}
+    So in all four cases Bob ends with a qubit in the state $\ket{\psi}$.
+\end{proof}
+\end{exercisebox}
+
+\begin{example}\label{exa:teleport-1117}
+    Let $\ket{\psi} = \frac{\sqrt{3}}{2}\ket{0} + \frac{1}{2}\ket{1}$ and suppose that Alice
+    measures $cd = 11$.
+    \begin{enumerate}
+        \item By \cref{eq:teleport-1117}, Bob's qubit is in the state
+              $\ket{\chi_{11}} = \alpha\ket{1} - \beta\ket{0}
+                  = \frac{\sqrt{3}}{2}\ket{1} - \frac{1}{2}\ket{0}$.
+        \item Since $d = 1$, Bob applies $X$, which gives
+              $\frac{\sqrt{3}}{2}\ket{0} - \frac{1}{2}\ket{1}$.
+        \item Since $c = 1$, Bob applies $Z$, which gives
+              $\frac{\sqrt{3}}{2}\ket{0} + \frac{1}{2}\ket{1} = \ket{\psi}$.
+    \end{enumerate}
+    Without the two bits Bob does not know which gates to apply: a measurement of
+    $\ket{\chi_{11}}$ gives $0$ with probability $\frac{1}{4}$, and a measurement of $\ket{\psi}$
+    gives $0$ with probability $\frac{3}{4}$.
+\end{example}
+
+\paragraph{The state is moved, not copied.} After step 2 Alice's two qubits are in the basis
+state $\ket{cd}$, which does not depend on $\alpha$ and $\beta$. So nothing of $\ket{\psi}$ is
+left with Alice: there is one qubit in the state $\ket{\psi}$ at the start and one at the end.
+This agrees with the no-cloning theorem (no circuit copies an unknown qubit state), which we do
+not prove here. The bits $c$ and $d$ are uniformly random for every $\ket{\psi}$, so the two
+bits alone say nothing about $\ket{\psi}$ either.
+
+\paragraph{Nothing arrives before the two bits.} Bob's qubit is in the state $\ket{\chi_{cd}}$ as
+soon as Alice has measured. This does not let Bob learn anything before $c$ and $d$ reach him.
+
+\needspace{10\baselineskip} % keep the exercise and the start of its solution on one page
+\begin{exercisebox}
+\begin{exercise}\label{ex:nosignal-1117}\label{lem:nosignal-1117}
+    Suppose that after step 1 or step 2, and before he receives $c$ and $d$, Bob applies a
+    one-qubit gate $V$ of his choice to his qubit and measures it. What is the probability that he
+    gets $0$? Show that it is $\sfrac{1}{2}$ for all $\alpha$, $\beta$ and $V$.
+\end{exercise}
+\tcblower
+\begin{proof}
+    \begin{enumerate}
+        \item \emph{The first row of $V$.} Let $(w_0, w_1)$ be the first row of $V$, so that the
+              amplitude of $\ket{0}$ in $V(x\ket{0} + y\ket{1})$ is $w_0 x + w_1 y$. For a square
+              matrix, $V^\dagger V = I$ gives $V V^\dagger = I$ (a left inverse of a square matrix
+              is also a right inverse), and the top left entry of $V V^\dagger$ is
+              $\abs{w_0}^2 + \abs{w_1}^2 = 1$.
+        \item \emph{The probability.} Let $a_{cd}$ be the amplitude of $\ket{0}$ in
+              $V\ket{\chi_{cd}}$. After step 1 and the gate $V$ the state is
+              $\frac{1}{2}\sum_{c,d}\ket{cd}\,V\ket{\chi_{cd}}$ by \cref{eq:teleport-1117}, and its
+              terms with third qubit $0$ are $\frac{1}{2}\sum_{c,d} a_{cd}\ket{cd}\ket{0}$. By
+              \cref{def:partial-1117}, Bob gets $0$ with probability
+              $\frac{1}{4}\sum_{c,d}\abs{a_{cd}}^2$. If Alice has already measured, she got $cd$
+              with probability $\frac{1}{4}$ and Bob's qubit is in the state $\ket{\chi_{cd}}$, so
+              Bob gets $0$ with probability $\sum_{c,d}\frac{1}{4}\abs{a_{cd}}^2$, the same number.
+        \item \emph{The four amplitudes.} By the definition of $\ket{\chi_{cd}}$,
+              \[a_{00} = w_0\alpha + w_1\beta, \qquad a_{10} = w_0\alpha - w_1\beta, \qquad
+                  a_{01} = w_1\alpha + w_0\beta, \qquad a_{11} = w_1\alpha - w_0\beta.\]
+        \item \emph{The sum.} For complex numbers $x, y$ we have
+              $\abs{x + y}^2 + \abs{x - y}^2 = 2\abs{x}^2 + 2\abs{y}^2$, so
+              \begin{align*}
+                  \sum_{c,d}\abs{a_{cd}}^2
+                   & = 2\abs{w_0}^2\abs{\alpha}^2 + 2\abs{w_1}^2\abs{\beta}^2
+                  + 2\abs{w_1}^2\abs{\alpha}^2 + 2\abs{w_0}^2\abs{\beta}^2                                    \\
+                   & = 2\left(\abs{w_0}^2 + \abs{w_1}^2\right)\left(\abs{\alpha}^2 + \abs{\beta}^2\right) = 2.
+              \end{align*}
+    \end{enumerate}
+    So Bob gets $0$ with probability $\frac{2}{4} = \frac{1}{2}$, and $1$ with probability
+    $\frac{1}{2}$.
+\end{proof}
+\end{exercisebox}
+
+So whatever Bob does with his qubit alone, he sees a fair coin, the same for every $\ket{\psi}$.
+The state $\ket{\psi}$ reaches him only together with the classical bits $c$ and $d$, which
+travel no faster than light.
+
+\paragraph{Resources.} The two protocols use a shared Bell pair in opposite ways:
+\begin{center}
+    \begin{tabular}{llll}
+                          & shared      & sent             & result                       \\
+        \hline
+        superdense coding & 1 Bell pair & 1 qubit          & 2 classical bits transmitted \\
+        teleportation     & 1 Bell pair & 2 classical bits & 1 qubit transmitted          \\
+    \end{tabular}
+\end{center}
+In both protocols the Bell pair is used up: at the end the two qubits are no longer entangled.

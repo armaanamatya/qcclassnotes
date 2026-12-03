@@ -1,0 +1,438 @@
+\section{Week 14: The CHSH Game, Bell's Inequality and Tsirelson's Bound}\label{sec:week14}
+
+Lecture of November 24.
+
+\begin{opentable}
+    \openrow{ex:chsh-classical-1124}{Exercise: classical strategies win with at most $\sfrac{3}{4}$}
+    \openrow{ex:two-strategies-1124}{Exercise: two deterministic strategies}
+    \openrow{def:basis-1124}{Measuring at an angle}
+    \openrow{ex:basis-1124}{Exercise: the basis at angle $\theta$}
+    \openrow{fig:angles-1124}{The measurement directions of the strategy}
+    \openrow{ex:agree-1124}{Exercise: $\prob{a = b} = \cos^2(\alpha - \beta)$}
+    \openrow{ex:chsh-quantum-1124}{Exercise: the quantum strategy wins with $\cos^2(\sfrac{\pi}{8})$}
+    \openrow{ex:bell-1124}{Exercise: Bell's inequality $\abs{S} \leq 2$}
+    \openrow{ex:game-s-1124}{Exercise: $\prob{\text{win}} = \frac{1}{2} + \sfrac{S}{8}$}
+    \openrow{eq:observable-1124}{Observables: $E(AB) = \bra{\psi} A \otimes B \ket{\psi}$}
+    \openrow{ex:tsirelson-1124}{Exercise: Tsirelson's bound $\abs{S} \leq 2\sqrt{2}$}
+\end{opentable}
+
+\subsection{Classical Strategies}
+
+The players win the CHSH game if $a \oplus b = r \wedge s$: they need $a = b$ for
+$rs \in \set{00, 01, 10}$ and $a \neq b$ for $rs = 11$. Each pair $rs$ has probability
+$\sfrac{1}{4}$. A deterministic strategy is given by four bits: Alice answers $a_r$ and Bob answers
+$b_s$. No classical strategy wins with probability more than $\sfrac{3}{4}$.
+
+\begin{exercisebox}
+\begin{pproblem}[Deterministic strategies]\label{pp:w14-det}
+    \leavevmode
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the winning probability of the strategies (i) $a = 0$, $b = s$;
+              (ii) $a = r$, $b = 1 \oplus s$; (iii) $a = 1$, $b = 0$.
+        \item Show that every deterministic strategy wins with probability exactly
+              $\frac{1}{4}$ or $\frac{3}{4}$.
+        \item How many of the $16$ deterministic strategies win with probability $\frac{3}{4}$?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:chsh-classical-1124}; \scr{ex:two-strategies-1124}}
+    (a) The value of $a \oplus b$ is $s$ for (i), $r \oplus s \oplus 1$ for (ii) and $1$ for (iii).
+    \begin{center}
+        \begin{tabular}{ccccc}
+            \toprule
+            $rs$ & Needed $a \oplus b$ & (i)       & (ii)      & (iii)     \\ \midrule
+            $00$ & $0$                 & $0$, win  & $1$, lose & $1$, lose \\
+            $01$ & $0$                 & $1$, lose & $0$, win  & $1$, lose \\
+            $10$ & $0$                 & $0$, win  & $0$, win  & $1$, lose \\
+            $11$ & $1$                 & $1$, win  & $1$, win  & $1$, win  \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    So (i) and (ii) win with probability $\frac{3}{4}$, and (iii) wins with probability
+    $\frac{1}{4}$.
+
+    (b) Let $e_{rs} = a_r \oplus b_s$. Each of the bits $a_0, a_1, b_0, b_1$ appears in two of the
+    four values, so $e_{00} \oplus e_{01} \oplus e_{10} \oplus e_{11} = 0$. The needed values
+    $0, 0, 0, 1$ have XOR $1$. So the number of pairs on which $e_{rs}$ differs from the needed
+    value is odd: it is $1$ or $3$. So the strategy wins on $3$ pairs or on $1$ pair.
+
+    (c) Eight. Replace Bob's answers $b_0, b_1$ by $1 \oplus b_0, 1 \oplus b_1$. Then every
+    $e_{rs}$ flips, so the pairs on which the strategy wins and the pairs on which it loses are
+    exchanged. This matches each strategy with $3$ wins to a strategy with $1$ win, so there are
+    $8$ of each kind.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[Questions that are not uniform]\label{pp:w14-biased}
+    The referee sends $rs = 11$ with probability $\frac{1}{2}$ and each of $00$, $01$, $10$ with
+    probability $\frac{1}{6}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item What is the best classical winning probability?
+        \item With what probability does the quantum strategy of the lecture win?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:chsh-classical-1124}; \scr{ex:two-strategies-1124}; \scr{lem:deterministic-1119};
+          \scr{ex:chsh-quantum-1124}}
+    (a) Every deterministic strategy loses on at least one pair, and every pair has probability at
+    least $\frac{1}{6}$. So it wins with probability at most $\frac{5}{6}$. The strategy $a = r$,
+    $b = 0$ loses only on $10$, so it wins with probability
+    $\frac{1}{6} + \frac{1}{6} + \frac{1}{2} = \frac{5}{6} \approx 0.833$. Random bits do not help,
+    so the best classical winning probability is $\frac{5}{6}$. The strategy ``both answer $0$''
+    loses on $11$ and wins only with probability $\frac{1}{2}$.
+
+    (b) It wins with probability $\cos^2(\sfrac{\pi}{8}) \approx 0.854$ on every pair, so it wins
+    with this probability for every distribution of the questions. Here this is still more than
+    $\frac{5}{6}$. If $11$ had probability $\frac{7}{10}$ and the other pairs $\frac{1}{10}$ each,
+    the strategy $a = r$, $b = 0$ would win with probability $\frac{9}{10}$, more than $0.854$: the
+    angles of the lecture are chosen for uniform questions.
+\end{wsolution}
+\end{exercisebox}
+
+\subsection{Measuring at an Angle}
+
+The basis at angle $\theta$ is
+$\ket{\phi_0(\theta)} = \cos\theta\ket{0} + \sin\theta\ket{1}$ and
+$\ket{\phi_1(\theta)} = -\sin\theta\ket{0} + \cos\theta\ket{1}$. A qubit in the state $\ket{\chi}$
+gives the outcome $c$ with probability $\abs{\braket{\phi_c(\theta)}{\chi}}^2$. If Alice measures
+her qubit of $\frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right)$ at angle $\alpha$ and Bob measures
+his qubit at angle $\beta$, then
+\[\prob{a = b} = \cos^2(\alpha - \beta), \qquad \prob{a \neq b} = \sin^2(\alpha - \beta).\]
+In the strategy of the lecture Alice uses the angle $0$ for $r = 0$ and $\sfrac{\pi}{4}$ for
+$r = 1$, and Bob uses $\sfrac{\pi}{8}$ for $s = 0$ and $-\sfrac{\pi}{8}$ for $s = 1$.
+
+\begin{exercisebox}
+\begin{pproblem}[The angle $\sfrac{\pi}{6}$]\label{pp:w14-angle}
+    \leavevmode
+    \begin{enumerate}[label=(\alph*)]
+        \item Write the basis at angle $\theta = \sfrac{\pi}{6}$ and check that it is orthonormal.
+        \item A qubit is measured at angle $\sfrac{\pi}{6}$. Find the outcome probabilities if it is
+              in the state $\ket{0}$, and if it is in the state
+              $\frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)$.
+        \item Alice and Bob share $\frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right)$. Find
+              $\prob{a = b}$ for the angles $(\alpha, \beta) = (0, \sfrac{\pi}{6})$,
+              $(\sfrac{\pi}{3}, \sfrac{\pi}{12})$, $(0, \sfrac{\pi}{2})$ and $(\theta, \theta)$.
+        \item Show that Alice's answer alone is a uniform bit, for all angles $\alpha$ and $\beta$.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{def:basis-1124}; \scr{ex:basis-1124}; \scr{ex:agree-1124}}
+    (a) $\cos(\sfrac{\pi}{6}) = \frac{\sqrt{3}}{2}$ and $\sin(\sfrac{\pi}{6}) = \frac{1}{2}$, so
+    \[\ket{\phi_0} = \tfrac{\sqrt{3}}{2}\ket{0} + \tfrac{1}{2}\ket{1},
+        \qquad
+        \ket{\phi_1} = -\tfrac{1}{2}\ket{0} + \tfrac{\sqrt{3}}{2}\ket{1}.\]
+    Both have squared norm $\frac{3}{4} + \frac{1}{4} = 1$, and
+    $\braket{\phi_0}{\phi_1} = -\frac{\sqrt{3}}{4} + \frac{\sqrt{3}}{4} = 0$.
+
+    (b) For $\ket{0}$: $\braket{\phi_0}{0} = \frac{\sqrt{3}}{2}$ and
+    $\braket{\phi_1}{0} = -\frac{1}{2}$, so the outcome is $0$ with probability $\frac{3}{4}$ and
+    $1$ with probability $\frac{1}{4}$. For
+    $\ket{\chi} = \frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)$:
+    \[\braket{\phi_0}{\chi} = \tfrac{1}{\sqrt{2}}\left(\tfrac{\sqrt{3}}{2} + \tfrac{1}{2}\right)
+        = \tfrac{\sqrt{3} + 1}{2\sqrt{2}},
+        \qquad
+        \braket{\phi_1}{\chi} = \tfrac{1}{\sqrt{2}}\left(-\tfrac{1}{2} + \tfrac{\sqrt{3}}{2}\right)
+        = \tfrac{\sqrt{3} - 1}{2\sqrt{2}}.\]
+    The outcome is $0$ with probability
+    $\frac{(\sqrt{3} + 1)^2}{8} = \frac{2 + \sqrt{3}}{4} \approx 0.933$ and $1$ with probability
+    $\frac{(\sqrt{3} - 1)^2}{8} = \frac{2 - \sqrt{3}}{4} \approx 0.067$. These add up to $1$.
+
+    (c) Only the difference $\alpha - \beta$ matters:
+    \begin{center}
+        \renewcommand{\arraystretch}{1.25}
+        \begin{tabular}{cccc}
+            \toprule
+            $\alpha$         & $\beta$          & $\alpha - \beta$  & $\prob{a = b} = \cos^2(\alpha - \beta)$ \\ \midrule
+            $0$              & $\sfrac{\pi}{6}$  & $-\sfrac{\pi}{6}$ & $\frac{3}{4}$                           \\
+            $\sfrac{\pi}{3}$ & $\sfrac{\pi}{12}$ & $\sfrac{\pi}{4}$  & $\frac{1}{2}$                           \\
+            $0$              & $\sfrac{\pi}{2}$  & $-\sfrac{\pi}{2}$ & $0$                                     \\
+            $\theta$         & $\theta$          & $0$               & $1$                                     \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    With the same angle the answers always agree, and with angles that differ by $\sfrac{\pi}{2}$
+    they always differ.
+
+    (d) By the exercise of the lecture,
+    \[\prob{a = 0} = \prob{a = 0, b = 0} + \prob{a = 0, b = 1}
+        = \tfrac{1}{2}\cos^2(\alpha - \beta) + \tfrac{1}{2}\sin^2(\alpha - \beta) = \tfrac{1}{2}.\]
+    So Alice sees a fair coin, whatever angle Bob uses: Bob's choice sends her no information. Only
+    the comparison of the two answers depends on the angles.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[Other angles for Bob]\label{pp:w14-theta}
+    Alice keeps her angles $0$ and $\sfrac{\pi}{4}$, and the players share
+    $\frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right)$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Bob uses Alice's angles: $0$ for $s = 0$ and $\sfrac{\pi}{4}$ for $s = 1$. Find the
+              winning probability.
+        \item Bob uses $\theta$ for $s = 0$ and $-\theta$ for $s = 1$. Show that the winning
+              probability is $\frac{1}{2} + \frac{1}{4}\left(\cos 2\theta + \sin 2\theta\right)$.
+        \item Evaluate it for $\theta = 0$, $\sfrac{\pi}{8}$ and $\sfrac{\pi}{4}$. Which $\theta$
+              is best?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:agree-1124}; \scr{ex:chsh-quantum-1124}}
+    (a) The players win with probability $\cos^2(\alpha - \beta)$ if they need $a = b$ and
+    $\sin^2(\alpha - \beta)$ if they need $a \neq b$:
+    \begin{center}
+        \renewcommand{\arraystretch}{1.25}
+        \begin{tabular}{cccc}
+            \toprule
+            $rs$ & $\alpha - \beta$  & They win if & Probability                        \\ \midrule
+            $00$ & $0$               & $a = b$     & $\cos^2 0 = 1$                      \\
+            $01$ & $-\sfrac{\pi}{4}$ & $a = b$     & $\cos^2(\sfrac{\pi}{4}) = \frac{1}{2}$ \\
+            $10$ & $\sfrac{\pi}{4}$  & $a = b$     & $\frac{1}{2}$                       \\
+            $11$ & $0$               & $a \neq b$  & $\sin^2 0 = 0$                      \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    The winning probability is $\frac{1}{4}\left(1 + \frac{1}{2} + \frac{1}{2} + 0\right) = \frac{1}{2}$,
+    less than the $\frac{3}{4}$ of ``both answer $0$''.
+
+    (b) The four pairs give:
+    \begin{enumerate}
+        \item $rs = 00$: $\alpha - \beta = -\theta$, so the probability is $\cos^2\theta$.
+        \item $rs = 01$: $\alpha - \beta = \theta$, so the probability is $\cos^2\theta$.
+        \item $rs = 10$: $\alpha - \beta = \sfrac{\pi}{4} - \theta$, so the probability is
+              $\cos^2(\sfrac{\pi}{4} - \theta)$.
+        \item $rs = 11$: $\alpha - \beta = \sfrac{\pi}{4} + \theta$ and they need $a \neq b$, so the
+              probability is $\sin^2(\sfrac{\pi}{4} + \theta) = \cos^2(\sfrac{\pi}{4} - \theta)$,
+              because $\sin x = \cos(\sfrac{\pi}{2} - x)$.
+    \end{enumerate}
+    The average is $\frac{1}{2}\left(\cos^2\theta + \cos^2(\sfrac{\pi}{4} - \theta)\right)$. With
+    $\cos^2 x = \frac{1}{2}(1 + \cos 2x)$ and $\cos(\sfrac{\pi}{2} - 2\theta) = \sin 2\theta$,
+    \[\prob{\text{win}} = \frac{1}{2} + \frac{1}{4}\left(\cos 2\theta + \cos\left(\tfrac{\pi}{2} - 2\theta\right)\right)
+        = \frac{1}{2} + \frac{1}{4}\left(\cos 2\theta + \sin 2\theta\right).\]
+
+    (c) For $\theta = 0$: $\frac{1}{2} + \frac{1}{4}(1 + 0) = \frac{3}{4}$. For
+    $\theta = \sfrac{\pi}{8}$:
+    $\frac{1}{2} + \frac{1}{4}\left(\frac{1}{\sqrt{2}} + \frac{1}{\sqrt{2}}\right)
+        = \frac{1}{2} + \frac{1}{2\sqrt{2}} \approx 0.854$.
+    For $\theta = \sfrac{\pi}{4}$: $\frac{1}{2} + \frac{1}{4}(0 + 1) = \frac{3}{4}$. Since
+    \[\left(\cos 2\theta + \sin 2\theta\right)^2 = 1 + 2\sin 2\theta\cos 2\theta = 1 + \sin 4\theta \leq 2,\]
+    the winning probability is at most $\frac{1}{2} + \frac{\sqrt{2}}{4} = \cos^2(\sfrac{\pi}{8})$,
+    with equality for $4\theta = \sfrac{\pi}{2}$. So $\theta = \sfrac{\pi}{8}$, the angle of the
+    lecture, is best.
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{axis}[width=8cm, height=4.4cm, xmin=0, xmax=0.7854, ymin=0.7, ymax=0.9,
+                    xtick={0,0.3927,0.7854},
+                    xticklabels={$0$,$\sfrac{\pi}{8}$,$\sfrac{\pi}{4}$},
+                    ytick={0.75,0.854}, yticklabels={$0.75$,$0.854$},
+                    tick label style={font=\scriptsize},
+                    xlabel={\small Bob's angle $\theta$}, ylabel={\small winning probability}]
+                \addplot[thick, domain=0:0.7854, samples=60]
+                {0.5 + 0.25*(cos(deg(2*x)) + sin(deg(2*x)))};
+                \addplot[dashed, domain=0:0.7854, samples=2] {0.75};
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[The same angles without entanglement]\label{pp:w14-product}
+    Alice and Bob use the angles of the lecture, but their two qubits are in the product state
+    $\ket{00}$. Find the winning probability. Why can it not be more than $\frac{3}{4}$?
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{def:basis-1124}; \scr{eq:tensor-inner-1124}; \scr{ex:chsh-classical-1124}}
+    \leavevmode
+    \begin{enumerate}
+        \item The amplitude of the outcomes $a$, $b$ is
+              \[\left(\bra{\phi_a(\alpha)} \otimes \bra{\phi_b(\beta)}\right)\left(\ket{0} \otimes \ket{0}\right)
+                  = \braket{\phi_a(\alpha)}{0}\braket{\phi_b(\beta)}{0}.\]
+              It is a product, so the two outcomes are independent, with
+              $\prob{a = 0} = \cos^2\alpha$ and $\prob{b = 0} = \cos^2\beta$.
+        \item $r = 0$: Alice's angle is $0$, so $a = 0$ always. The players need $a = b$, so they
+              win if $b = 0$. For $s = 0$ and for $s = 1$ this has probability
+              $\cos^2(\pm\sfrac{\pi}{8}) \approx 0.854$.
+        \item $r = 1$: Alice's angle is $\sfrac{\pi}{4}$, so $a$ is a uniform bit that is
+              independent of $b$. Then $a = b$ with probability $\frac{1}{2}$ and $a \neq b$ with
+              probability $\frac{1}{2}$, so the players win with probability $\frac{1}{2}$ for
+              $s = 0$ and for $s = 1$.
+        \item The winning probability is
+              $\frac{1}{4}\left(0.854 + 0.854 + 0.5 + 0.5\right) \approx 0.677$.
+    \end{enumerate}
+    Each answer is a random bit whose distribution depends only on the question of that player, and
+    the two answers are independent. The players get the same answers from private random bits, so
+    this is a randomized classical strategy, and it wins with probability at most $\frac{3}{4}$.
+    The value $\cos^2(\sfrac{\pi}{8})$ needs the entangled state.
+\end{wsolution}
+\end{exercisebox}
+
+\subsection{Bell's Inequality and Tsirelson's Bound}
+
+Let the players report the signs $A_r = (-1)^a$ and $B_s = (-1)^b$. Then
+\begin{gather*}
+    E(A_r B_s) = \prob{a = b} - \prob{a \neq b},
+    \qquad
+    \prob{\text{win}} = \frac{1}{2} + \frac{S}{8}, \\
+    S = E(A_0 B_0) + E(A_0 B_1) + E(A_1 B_0) - E(A_1 B_1).
+\end{gather*}
+Hidden variables (classical strategies) give $\abs{S} \leq 2$, and quantum strategies give
+$\abs{S} \leq 2\sqrt{2} \approx 2.83$.
+
+\begin{exercisebox}
+\begin{pproblem}[$S$ from data]\label{pp:w14-data}
+    In an experiment the two answers agree with these frequencies:
+    \begin{center}
+        \begin{tabular}{ccccc}
+            \toprule
+            $rs$           & $00$   & $01$   & $10$   & $11$   \\ \midrule
+            $\prob{a = b}$ & $0.80$ & $0.82$ & $0.78$ & $0.25$ \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute the four correlations, $S$ and the winning probability in the CHSH game.
+        \item Can a hidden variable model give these numbers? Do they contradict Tsirelson's bound?
+        \item A team claims to win the CHSH game with probability $0.90$ with shared entangled
+              qubits. Is this possible?
+        \item Which winning probabilities belong to $S = 4$, $2\sqrt{2}$, $2$ and $0$?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:game-s-1124}; \scr{ex:bell-1124}; \scr{ex:tsirelson-1124}}
+    (a) Since $\prob{a \neq b} = 1 - \prob{a = b}$, we have $E(A_r B_s) = 2\,\prob{a = b} - 1$:
+    \[E(A_0 B_0) = 0.60, \qquad E(A_0 B_1) = 0.64, \qquad E(A_1 B_0) = 0.56, \qquad
+        E(A_1 B_1) = -0.50.\]
+    So $S = 0.60 + 0.64 + 0.56 + 0.50 = 2.30$ and
+    $\prob{\text{win}} = \frac{1}{2} + \frac{2.30}{8} = 0.7875$. Check: on $11$ the players win if
+    $a \neq b$, which has probability $0.75$, and
+    $\frac{1}{4}\left(0.80 + 0.82 + 0.78 + 0.75\right) = 0.7875$.
+
+    (b) No hidden variable model gives them, because $S = 2.30 > 2$ violates Bell's inequality.
+    They do not contradict Tsirelson's bound, because $2.30 \leq 2\sqrt{2} \approx 2.83$.
+
+    (c) No. A winning probability of $0.90$ means $S = 8 \cdot (0.90 - 0.50) = 3.2 > 2\sqrt{2}$.
+    The largest winning probability of a quantum strategy is
+    $\frac{1}{2} + \frac{2\sqrt{2}}{8} = \cos^2(\sfrac{\pi}{8}) \approx 0.854$.
+
+    (d) From $\prob{\text{win}} = \frac{1}{2} + \frac{S}{8}$:
+    \begin{center}
+        \begin{tabular}{ccl}
+            \toprule
+            $S$         & $\prob{\text{win}}$ & Reached by                                             \\ \midrule
+            $4$         & $1$                 & no classical and no quantum strategy                   \\
+            $2\sqrt{2}$ & $\approx 0.854$     & the quantum strategy of the lecture                    \\
+            $2$         & $0.75$              & both answer $0$                                        \\
+            $0$         & $0.5$               & independent uniform answers                            \\ \bottomrule
+        \end{tabular}
+    \end{center}
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[A hidden variable model]\label{pp:w14-hidden}
+    Let $S(\lambda) = A_0 B_0 + A_0 B_1 + A_1 B_0 - A_1 B_1$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute $S(\lambda)$ for the outcomes $A_0 = 1$, $A_1 = -1$, $B_0 = -1$, $B_1 = -1$.
+        \item The source produces the outcomes of (a) with probability $\frac{1}{2}$ and the
+              outcomes $A_0 = A_1 = B_0 = B_1 = 1$ with probability $\frac{1}{2}$. Compute the four
+              correlations and $S$.
+        \item Which deterministic strategy of the CHSH game belongs to the outcomes of (a)? With
+              what probability does it win?
+        \item Show that $S(\lambda)$ is $2$ or $-2$ whenever all four outcomes are $1$ or $-1$.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:bell-1124}; \scr{ex:game-s-1124}}
+    (a) $S(\lambda) = (1)(-1) + (1)(-1) + (-1)(-1) - (-1)(-1) = -1 - 1 + 1 - 1 = -2$.
+
+    (b) For the second outcomes every product is $1$, so $S(\lambda) = 1 + 1 + 1 - 1 = 2$. Each
+    correlation is the average of the two products:
+    \begin{center}
+        \renewcommand{\arraystretch}{1.25}
+        \begin{tabular}{lcccc}
+            \toprule
+                                               & $A_0 B_0$ & $A_0 B_1$ & $A_1 B_0$ & $A_1 B_1$ \\ \midrule
+            Outcomes of (a), probability $\frac{1}{2}$ & $-1$      & $-1$      & $1$       & $1$       \\
+            All outcomes $1$, probability $\frac{1}{2}$ & $1$       & $1$       & $1$       & $1$       \\ \midrule
+            Correlation $E$                    & $0$       & $0$       & $1$       & $1$       \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    So $S = 0 + 0 + 1 - 1 = 0$, which is also the average $\frac{1}{2}(-2) + \frac{1}{2}(2)$ of
+    $S(\lambda)$.
+
+    (c) The sign is $(-1)^a$, so the outcome $1$ is the answer $0$ and the outcome $-1$ is the
+    answer $1$: $a_0 = 0$, $a_1 = 1$, $b_0 = b_1 = 1$. This is the strategy $a = r$, $b = 1$, with
+    $a \oplus b = r \oplus 1$. It loses on $00$ and $01$ (it gives $1$, needed $0$), wins on $10$
+    (it gives $0$) and loses on $11$ (it gives $0$, needed $1$). So it wins with probability
+    $\frac{1}{4} = \frac{1}{2} + \frac{-2}{8}$.
+
+    (d) Write $S(\lambda) = A_0\left(B_0 + B_1\right) + A_1\left(B_0 - B_1\right)$. If $B_0 = B_1$,
+    then $B_0 - B_1 = 0$ and $B_0 + B_1 = \pm 2$, so $S(\lambda) = \pm 2 A_0 = \pm 2$. If
+    $B_0 = -B_1$, then $B_0 + B_1 = 0$ and $B_0 - B_1 = \pm 2$, so
+    $S(\lambda) = \pm 2 A_1 = \pm 2$. With $\prob{\text{win}} = \frac{1}{2} + \frac{S}{8}$ this gives
+    again that a deterministic strategy wins with probability $\frac{3}{4}$ or $\frac{1}{4}$
+    (\cref{pp:w14-det}).
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[The observables of the strategy]\label{pp:w14-observable}
+    For the measurement at angle $\theta$ let
+    $A(\theta) = \ket{\phi_0(\theta)}\bra{\phi_0(\theta)} - \ket{\phi_1(\theta)}\bra{\phi_1(\theta)}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that $A(\theta) = \cos 2\theta\, Z + \sin 2\theta\, X$.
+        \item Which observables $A_0$, $A_1$, $B_0$, $B_1$ do Alice and Bob measure in the strategy
+              of the lecture?
+        \item For $\ket{\psi} = \frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right)$ compute
+              $\bra{\psi} Z \otimes Z \ket{\psi}$, $\bra{\psi} X \otimes X \ket{\psi}$,
+              $\bra{\psi} Z \otimes X \ket{\psi}$ and $\bra{\psi} X \otimes Z \ket{\psi}$.
+        \item Compute $S$ with \scr{eq:observable-1124}.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{eq:observable-1124}; \scr{ex:tsirelson-1124}; \scr{ex:game-s-1124}}
+    (a) With $c = \cos\theta$ and $s = \sin\theta$,
+    \begin{align*}
+        A(\theta)
+         & = \begin{pmatrix} c^2 & cs \\ cs & s^2 \end{pmatrix}
+        - \begin{pmatrix} s^2 & -cs \\ -cs & c^2 \end{pmatrix}
+        = \begin{pmatrix} c^2 - s^2 & 2cs \\ 2cs & s^2 - c^2 \end{pmatrix}                                \\
+         & = \begin{pmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{pmatrix}
+        = \cos 2\theta\, Z + \sin 2\theta\, X,
+    \end{align*}
+    by the double angle formulas $\cos 2\theta = c^2 - s^2$ and $\sin 2\theta = 2cs$.
+
+    (b) Alice: $A_0 = A(0) = Z$ and $A_1 = A(\sfrac{\pi}{4}) = X$. Bob:
+    $B_0 = A(\sfrac{\pi}{8}) = \frac{1}{\sqrt{2}}(Z + X)$ and
+    $B_1 = A(-\sfrac{\pi}{8}) = \frac{1}{\sqrt{2}}(Z - X)$.
+
+    (c) Apply the gates to $\ket{\psi}$ and take the inner product with $\ket{\psi}$:
+    \begin{center}
+        \renewcommand{\arraystretch}{1.25}
+        \begin{tabular}{lll}
+            \toprule
+            Gates         & State                                                             & Inner product with $\ket{\psi}$ \\ \midrule
+            $Z \otimes Z$ & $\frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right) = \ket{\psi}$ & $1$                             \\
+            $X \otimes X$ & $\frac{1}{\sqrt{2}}\left(\ket{11} + \ket{00}\right) = \ket{\psi}$ & $1$                             \\
+            $Z \otimes X$ & $\frac{1}{\sqrt{2}}\left(\ket{01} - \ket{10}\right)$              & $0$                             \\
+            $X \otimes Z$ & $\frac{1}{\sqrt{2}}\left(\ket{10} - \ket{01}\right)$              & $0$                             \\ \bottomrule
+        \end{tabular}
+    \end{center}
+
+    (d) The expected correlation is $E(A_r B_s) = \bra{\psi} A_r \otimes B_s \ket{\psi}$, and the
+    tensor product is linear in each factor. Write $\langle M \rangle$ for
+    $\bra{\psi} M \ket{\psi}$. With (b) and (c),
+    \begin{align*}
+        E(A_0 B_0) & = \tfrac{1}{\sqrt{2}}\left(\langle Z \otimes Z \rangle + \langle Z \otimes X \rangle\right) = \tfrac{1}{\sqrt{2}}(1 + 0) = \tfrac{1}{\sqrt{2}},  \\
+        E(A_0 B_1) & = \tfrac{1}{\sqrt{2}}\left(\langle Z \otimes Z \rangle - \langle Z \otimes X \rangle\right) = \tfrac{1}{\sqrt{2}}(1 - 0) = \tfrac{1}{\sqrt{2}},  \\
+        E(A_1 B_0) & = \tfrac{1}{\sqrt{2}}\left(\langle X \otimes Z \rangle + \langle X \otimes X \rangle\right) = \tfrac{1}{\sqrt{2}}(0 + 1) = \tfrac{1}{\sqrt{2}},  \\
+        E(A_1 B_1) & = \tfrac{1}{\sqrt{2}}\left(\langle X \otimes Z \rangle - \langle X \otimes X \rangle\right) = \tfrac{1}{\sqrt{2}}(0 - 1) = -\tfrac{1}{\sqrt{2}}.
+    \end{align*}
+    So $S = \frac{4}{\sqrt{2}} = 2\sqrt{2}$: the strategy reaches Tsirelson's bound, and
+    $\prob{\text{win}} = \frac{1}{2} + \frac{2\sqrt{2}}{8} = \cos^2(\sfrac{\pi}{8})$.
+\end{wsolution}
+\end{exercisebox}

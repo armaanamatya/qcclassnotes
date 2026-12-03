@@ -1,0 +1,588 @@
+% In this lecture, we compare the random walk on the line with its quantum version. A quantum walk
+% needs a \emph{coin} qubit and a \emph{shift}. After $t$ steps it has spread to distance about $t$,
+% where the classical walk has spread to distance about $\sqrt{t}$.
+
+\section{The Classical Random Walk on the Line}
+
+A walker stands on an integer position. In every step the walker moves one position to the right or
+one position to the left, each with probability $\sfrac{1}{2}$ (\cref{fig:line-1027}). From position
+$i$ the next position is
+\[h(i) = \begin{cases} i + 1 & \text{with probability } \sfrac{1}{2}, \\ i - 1 & \text{with probability } \sfrac{1}{2}. \end{cases}\]
+This is the random walk of \cref{def:walk-0910} on the infinite path. Let $X_t$ be the position after $t$ steps,
+with $X_0 = 0$.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.95, every node/.style={font=\small},
+            point/.style={circle, fill, inner sep=1.5pt}]
+        \draw (-4.6,0) -- (4.6,0);
+        \node at (-5.1,0) {$\cdots$};
+        \node at (5.1,0) {$\cdots$};
+        \foreach \x in {-4,...,4} {
+                \node[point] at (\x,0) {};
+                \node at (\x,-0.4) {$\x$};
+            }
+        \draw[->, thick] (0.1,0.15) to[bend left=45] node[above] {$\sfrac{1}{2}$} (0.9,0.15);
+        \draw[->, thick] (-0.1,0.15) to[bend right=45] node[above] {$\sfrac{1}{2}$} (-0.9,0.15);
+    \end{tikzpicture}
+    \caption{One step of the random walk on the line, from position $0$.}
+    \label{fig:line-1027}
+\end{figure}
+
+\begin{lemma}[The Position After $t$ Steps]\label{lem:classical-1027}
+    For all $t \geq 0$, $\expectation{X_t} = 0$ and $\variance{X_t} = t$, and
+    \[\prob{X_t = n} = \binom{t}{\frac{t+n}{2}} \frac{1}{2^t}
+        \qquad \text{for } \abs{n} \leq t \text{ with } t + n \text{ even},\]
+    and $\prob{X_t = n} = 0$ for all other $n$.
+\end{lemma}
+
+\begin{proof}
+    Write $X_t = Y_1 + \dots + Y_t$, where $Y_i \in \set{+1, -1}$ is the $\nth{i}$ step. The steps are
+    independent, $\expectation{Y_i} = 0$ and $Y_i^2 = 1$. These random variables take finitely many
+    values, so the proof of linearity of expectation (\cref{thm:linearity-0827}) works for them
+    although they can be negative. So $\expectation{X_t} = 0$ and
+    \[\variance{X_t} = \expectation{X_t^2}
+        = \sum_{i} \expectation{Y_i^2} + \sum_{i \neq j} \expectation{Y_i Y_j} = t,\]
+    because $\expectation{Y_i Y_j} = \expectation{Y_i}\expectation{Y_j} = 0$ for $i \neq j$. If $k$ of
+    the $t$ steps go to the right, then $X_t = k - (t - k) = 2k - t$. So $X_t = n$ exactly when
+    $k = \sfrac{(t+n)}{2}$, and $k$ is a binomial random variable with parameters $t$ and
+    $\sfrac{1}{2}$ (\cref{def:binomial-0827}).
+\end{proof}
+
+So the standard deviation of $X_t$ is $\sqrt{t}$: after $t$ steps the walker is typically at
+distance about $\sqrt{t}$ from the start. For large $t$ the distribution of $X_t$ on the positions
+of the right parity looks like the normal distribution with mean $0$ and variance $t$
+(\cref{fig:walk100-1027}, left); we use this without proof.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:hitting-1027}\label{lem:hitting-1027}
+    Let $d \geq 1$ be an integer and let $T$ be the number of steps until the walker is at distance $d$ from the
+    start for the first time, at position $d$ or $-d$. Show that $\expectation{T} = d^2$.
+    So the walk needs $\bigTh{d^2}$ steps in expectation to reach distance $d$. (The expected time
+    to reach the one position $d$ is infinite.)
+\end{exercise}
+\tcblower
+\begin{proof}
+    For $-d \leq i \leq d$ let $h_i$ be the expected number of steps until a walk that starts at
+    position $i$ is at $d$ or $-d$ for the first time. We want $h_0$.
+
+    \emph{Step 1: $h_i$ is finite.} Split the steps into blocks of $2d$ steps. If all steps of a
+    block go to the right, the walker reaches $d$ in this block, wherever the block started. This
+    has probability $p = 2^{-2d}$ for every block, and the blocks are independent. Let $N$ be the
+    first block in which all steps go to the right. Then $N$ is a geometric random variable with
+    parameter $p$, so $\expectation{N} = \sfrac{1}{p}$ (\cref{thm:geometric-0827}), and $T \leq 2dN$.
+    So $h_i \leq \sfrac{2d}{p}$.
+
+    \emph{Step 2: a recurrence.} $h_d = h_{-d} = 0$. For $-d < i < d$ the first step goes to
+    $i + 1$ or to $i - 1$, each with probability $\sfrac{1}{2}$, so
+    \[h_i = 1 + \tfrac{1}{2} h_{i-1} + \tfrac{1}{2} h_{i+1}.\]
+
+    \emph{Step 3: the solution.} Let $g_i = h_i - (d^2 - i^2)$. Then $g_d = g_{-d} = 0$. For
+    $-d < i < d$, since $\frac{1}{2}\left((i-1)^2 + (i+1)^2\right) = i^2 + 1$,
+    \[\tfrac{1}{2} g_{i-1} + \tfrac{1}{2} g_{i+1} = \left(h_i - 1\right) - d^2 + i^2 + 1 = g_i.\]
+    So $g_{i+1} - g_i = g_i - g_{i-1}$: all differences $g_{i+1} - g_i$ are equal to one number $c$.
+    Then $0 = g_d - g_{-d} = 2dc$, so $c = 0$ and $g_i = g_{-d} = 0$ for all $i$. So
+    $h_i = d^2 - i^2$ and $\expectation{T} = h_0 = d^2$.
+\end{proof}
+\end{exercisebox}
+
+\begin{example}\label{exa:hitting-1027}
+    For $d = 2$ the formula gives $h_0 = 4$ and $h_1 = h_{-1} = 3$. Check with the recurrence:
+    $h_1 = 1 + \frac{1}{2} h_0 + \frac{1}{2} h_2 = 1 + 2 + 0 = 3$ and
+    $h_0 = 1 + \frac{1}{2} h_{-1} + \frac{1}{2} h_1 = 1 + 3 = 4$. To reach distance $10$ the walk needs
+    $100$ steps in expectation.
+\end{example}
+
+\section{A Quantum Walk Needs a Coin}
+
+In a quantum walk the positions are orthonormal basis states $\ket{n}$, $n \in \mathbb{Z}$, and one
+step is a unitary map. Unitary maps preserve inner products: by \cref{def:unitary-0915},
+$\left(U\ket{x}\right)^\dagger U\ket{y} = \bra{x} U^\dagger U \ket{y} = \braket{x}{y}$. The direct
+translation of the classical step is a linear map $U$ with
+\[U\ket{n} = a\ket{n-1} + b\ket{n} + c\ket{n+1} \qquad \text{for all } n\]
+for fixed amplitudes $a, b, c$; the classical walk suggests $a = c = \sfrac{1}{\sqrt{2}}$ and $b = 0$.
+No unitary map does this.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:nocoin-1027}\label{lem:nocoin-1027}
+    Let $U$ be a linear map that preserves inner products and satisfies
+    $U\ket{n} = a\ket{n-1} + b\ket{n} + c\ket{n+1}$ for all $n \in \mathbb{Z}$. Show that exactly one
+    of $a$, $b$, $c$ is not $0$. So no unitary map of this form moves the walker both to the left and to the right.
+\end{exercise}
+\tcblower
+\begin{proof}
+    The states $\ket{n}$, $\ket{n+1}$ and $\ket{n+2}$ are orthonormal, so their images are
+    orthonormal. The images are
+    \begin{align*}
+        U\ket{n}   & = a\ket{n-1} + b\ket{n} + c\ket{n+1},   \\
+        U\ket{n+1} & = a\ket{n} + b\ket{n+1} + c\ket{n+2},   \\
+        U\ket{n+2} & = a\ket{n+1} + b\ket{n+2} + c\ket{n+3}.
+    \end{align*}
+    $U\ket{n}$ and $U\ket{n+2}$ share only $\ket{n+1}$, and $U\ket{n}$ and $U\ket{n+1}$ share
+    $\ket{n}$ and $\ket{n+1}$. So
+    \[0 = \left(U\ket{n}\right)^\dagger U\ket{n+2} = \overline{c}\,a,
+        \qquad
+        0 = \left(U\ket{n}\right)^\dagger U\ket{n+1} = \overline{b}\,a + \overline{c}\,b.\]
+    By the first equation $a = 0$ or $c = 0$. If $a = 0$, the second equation is $\overline{c}\,b = 0$.
+    If $c = 0$, it is $\overline{b}\,a = 0$. In both cases at most one of $a, b, c$ is not $0$. Since
+    $\norm{U\ket{n}}^2 = \abs{a}^2 + \abs{b}^2 + \abs{c}^2 = 1$, exactly one is not $0$.
+\end{proof}
+\end{exercisebox}
+
+So $U$ moves every position one step to the left, or leaves it, or moves it one step to the right
+(times a number of absolute value $1$). For $a = c = \sfrac{1}{\sqrt{2}}$ and $b = 0$ the images of
+the orthogonal states $\ket{n}$ and $\ket{n+2}$ have inner product $\sfrac{1}{2}$, so the map does not
+preserve inner products and is not unitary. The walk needs two operations, a \emph{coin} $C$ and a \emph{shift} $S$, and one more
+qubit.
+
+\begin{definition}[Quantum Walk on the Line]\label{def:qwalk-1027}
+    The walk has a position and one \textbf{coin} qubit. Its basis states are
+    $\ket{n, q} = \ket{n}\ket{q}$ with position $n \in \mathbb{Z}$ and coin $q \in \set{0,1}$. The
+    \textbf{coin operator} $C$ acts on the coin qubit:
+    \begin{align*}
+        C\ket{n,0} & = a\ket{n,0} + b\ket{n,1}, \\
+        C\ket{n,1} & = c\ket{n,0} + d\ket{n,1},
+    \end{align*}
+    where $\left(\begin{smallmatrix} a & c \\ b & d \end{smallmatrix}\right)$ is a unitary matrix.
+    The \textbf{shift} $S$ moves the walker to the left if the coin is $0$ and to the right if the
+    coin is $1$:
+    \[S\ket{n,0} = \ket{n-1,0}, \qquad S\ket{n,1} = \ket{n+1,1}.\]
+    One step of the walk is $U = SC$, the coin followed by the shift (\cref{fig:step-1027}), and the
+    state after $t$ steps is $\ket{\psi_t} = (SC)^t \ket{\psi_0}$. Measuring the position of
+    $\sum_{n,q} \alpha_{n,q}\ket{n,q}$ gives $n$ with probability
+    $\abs{\alpha_{n,0}}^2 + \abs{\alpha_{n,1}}^2$.
+\end{definition}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.82, every node/.style={font=\small},
+            gate/.style={draw, fill=white, minimum size=6mm, inner sep=1pt},
+            point/.style={circle, fill, inner sep=1.5pt}]
+        % circuit
+        \draw (0,1) -- (5.6,1);
+        \draw (0,0) -- (5.6,0);
+        \node[left] at (0,1) {position $\ket{n}$};
+        \node[left] at (0,0) {coin $\ket{q}$};
+        \node[gate] at (1.5,0) {$C$};
+        \draw[fill=white] (2.9,-0.45) rectangle (4.1,1.45);
+        \node at (3.5,0.5) {$S$};
+        \draw[dashed] (0.7,-0.8) rectangle (4.9,1.8);
+        \node at (2.8,2.15) {one step $U = SC$};
+        % the shift on the line
+        \begin{scope}[xshift=9.2cm, yshift=0.5cm]
+            \draw (-2.6,0) -- (2.6,0);
+            \foreach \x/\lab in {-2/n-1, 0/n, 2/n+1} {
+                    \node[point] at (\x,0) {};
+                    \node at (\x,-0.45) {$\lab$};
+                }
+            \draw[->, thick] (-0.15,0.15) to[bend right=40] node[above] {coin $0$} (-1.85,0.15);
+            \draw[->, thick] (0.15,0.15) to[bend left=40] node[above] {coin $1$} (1.85,0.15);
+        \end{scope}
+    \end{tikzpicture}
+    \caption{One step of the quantum walk: the coin operator acts on the coin qubit, then the shift
+        moves the walker to the left or to the right, depending on the coin.}
+    \label{fig:step-1027}
+\end{figure}
+
+\begin{lemma}[A Step Is Unitary]\label{lem:step-1027}
+    $S$, $C$ and $U = SC$ preserve inner products.
+\end{lemma}
+
+\begin{proof}
+    $S$ maps the orthonormal basis $\set{\ket{n,q}}$ one-to-one onto itself (its inverse maps
+    $\ket{n,0}$ to $\ket{n+1,0}$ and $\ket{n,1}$ to $\ket{n-1,1}$), so it preserves inner products.
+    The images $C\ket{n,q}$ and $C\ket{n',q'}$ are orthogonal for $n \neq n'$. For $n = n'$ their
+    inner product is the inner product of columns $q$ and $q'$ of the coin matrix, which is $1$ for
+    $q = q'$ and $0$ for $q \neq q'$ because the matrix is unitary. So $C$ maps the orthonormal
+    basis to an orthonormal set and preserves inner products, and so does the product $SC$.
+\end{proof}
+
+\paragraph{The Hadamard coin.} For equal probabilities we take $C = H$ (\cref{def:hadamard-0915}):
+\[C\ket{n,0} = \tfrac{1}{\sqrt{2}}\left(\ket{n,0} + \ket{n,1}\right),
+    \qquad
+    C\ket{n,1} = \tfrac{1}{\sqrt{2}}\left(\ket{n,0} - \ket{n,1}\right).\]
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:onestep-1027}
+    Let the coin be $H$. Compute $U\ket{n,0}$ and $U\ket{n,1}$. What does a measurement of the
+    position give after one step? Find the amplitudes of $\ket{\psi_{t+1}}$ from those of
+    $\ket{\psi_t}$.
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    Apply $S$ to the two states above:
+    \[U\ket{n,0} = \tfrac{1}{\sqrt{2}}\left(\ket{n-1,0} + \ket{n+1,1}\right),
+        \qquad
+        U\ket{n,1} = \tfrac{1}{\sqrt{2}}\left(\ket{n-1,0} - \ket{n+1,1}\right).\]
+    In both cases a measurement gives position $n - 1$ or $n + 1$, each with probability
+    $\abs{\sfrac{1}{\sqrt{2}}}^2 = \sfrac{1}{2}$, as in one step of the classical walk.
+
+    Let $\ket{\psi_t} = \sum_{n,q} \alpha_{n,q}\ket{n,q}$. By linearity,
+    \[\ket{\psi_{t+1}} = \tfrac{1}{\sqrt{2}} \sum_{n} \Big(\alpha_{n,0}\left(\ket{n-1,0} + \ket{n+1,1}\right)
+        + \alpha_{n,1}\left(\ket{n-1,0} - \ket{n+1,1}\right)\Big).\]
+    The state $\ket{n,0}$ appears in the terms of position $n + 1$ and $\ket{n,1}$ in the terms of
+    position $n - 1$. So the amplitudes $\alpha'_{n,q}$ of $\ket{\psi_{t+1}}$ are
+    \begin{equation}\label{eq:rec-1027}
+        \alpha'_{n,0} = \tfrac{1}{\sqrt{2}}\left(\alpha_{n+1,0} + \alpha_{n+1,1}\right),
+        \qquad
+        \alpha'_{n,1} = \tfrac{1}{\sqrt{2}}\left(\alpha_{n-1,0} - \alpha_{n-1,1}\right).
+    \end{equation}
+\end{wsolution}
+\end{exercisebox}
+
+If we measured the position after every step, we would get the classical walk: by the first part
+of the solution, a step from a state $\ket{n,q}$ gives $n - 1$ or $n + 1$ with probability
+$\sfrac{1}{2}$ each, and after the measurement the state is again a basis state. The quantum walk
+makes $t$ steps without a measurement and measures once at the end.
+
+\section{The Hadamard Walk}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:three-1027}
+    The walk with the Hadamard coin starts in $\ket{\psi_0} = \ket{0,0}$. Compute $\ket{\psi_1}$,
+    $\ket{\psi_2}$ and $\ket{\psi_3}$ and the probability of every position after $1$, $2$ and $3$
+    steps. Compare with the classical walk.
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    Each step applies $C$ to the coin and then $S$.
+    \begin{enumerate}
+        \item \emph{First step.}
+              \[\ket{0,0} \xrightarrow{\;C\;} \tfrac{1}{\sqrt{2}}\left(\ket{0,0} + \ket{0,1}\right)
+                  \xrightarrow{\;S\;} \tfrac{1}{\sqrt{2}}\left(\ket{-1,0} + \ket{1,1}\right) = \ket{\psi_1}.\]
+              Positions $-1$ and $1$ have probability $\sfrac{1}{2}$ each.
+        \item \emph{Second step.}
+              \begin{align*}
+                  \ket{\psi_1} & \xrightarrow{\;C\;} \tfrac{1}{2}\left(\ket{-1,0} + \ket{-1,1} + \ket{1,0} - \ket{1,1}\right) \\
+                               & \xrightarrow{\;S\;} \tfrac{1}{2}\left(\ket{-2,0} + \ket{0,1} + \ket{0,0} - \ket{2,1}\right) = \ket{\psi_2}.
+              \end{align*}
+              Position $0$ has probability $\abs{\sfrac{1}{2}}^2 + \abs{\sfrac{1}{2}}^2 = \sfrac{1}{2}$, and
+              positions $-2$ and $2$ have probability $\sfrac{1}{4}$ each.
+        \item \emph{Third step.} The coin maps the four terms of $\ket{\psi_2}$ to
+              \begin{align*}
+                  \tfrac{1}{2}\ket{-2,0} & \longmapsto \tfrac{1}{2\sqrt{2}}\left(\ket{-2,0} + \ket{-2,1}\right), &
+                  \tfrac{1}{2}\ket{0,1}  & \longmapsto \tfrac{1}{2\sqrt{2}}\left(\ket{0,0} - \ket{0,1}\right),   \\
+                  \tfrac{1}{2}\ket{0,0}  & \longmapsto \tfrac{1}{2\sqrt{2}}\left(\ket{0,0} + \ket{0,1}\right),   &
+                  -\tfrac{1}{2}\ket{2,1} & \longmapsto \tfrac{1}{2\sqrt{2}}\left(-\ket{2,0} + \ket{2,1}\right).
+              \end{align*}
+              The two terms $\ket{0,0}$ add and the two terms $\ket{0,1}$ cancel:
+              \begin{align*}
+                  \ket{\psi_2} & \xrightarrow{\;C\;} \tfrac{1}{2\sqrt{2}}\left(\ket{-2,0} + \ket{-2,1} + 2\ket{0,0} - \ket{2,0} + \ket{2,1}\right) \\
+                               & \xrightarrow{\;S\;} \tfrac{1}{2\sqrt{2}}\left(\ket{-3,0} + \ket{-1,1} + 2\ket{-1,0} - \ket{1,0} + \ket{3,1}\right) = \ket{\psi_3}.
+              \end{align*}
+              Position $-1$ has probability $\frac{1}{8}\left(1^2 + 2^2\right) = \sfrac{5}{8}$, and
+              positions $-3$, $1$ and $3$ have probability $\sfrac{1}{8}$ each.
+    \end{enumerate}
+    The classical probabilities are those of \cref{lem:classical-1027}:
+    \begin{center}
+        \begin{tabular}{llccccccc}
+            \toprule
+            Steps   & Walk      & $-3$          & $-2$          & $-1$          & $0$           & $1$           & $2$           & $3$           \\ \midrule
+            $t = 1$ & quantum   &               &               & $\sfrac{1}{2}$ &               & $\sfrac{1}{2}$ &               &               \\
+                    & classical &               &               & $\sfrac{1}{2}$ &               & $\sfrac{1}{2}$ &               &               \\ \midrule
+            $t = 2$ & quantum   &               & $\sfrac{1}{4}$ &               & $\sfrac{1}{2}$ &               & $\sfrac{1}{4}$ &               \\
+                    & classical &               & $\sfrac{1}{4}$ &               & $\sfrac{1}{2}$ &               & $\sfrac{1}{4}$ &               \\ \midrule
+            $t = 3$ & quantum   & $\sfrac{1}{8}$ &               & $\sfrac{5}{8}$ &               & $\sfrac{1}{8}$ &               & $\sfrac{1}{8}$ \\
+                    & classical & $\sfrac{1}{8}$ &               & $\sfrac{3}{8}$ &               & $\sfrac{3}{8}$ &               & $\sfrac{1}{8}$ \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    The two walks agree for one and two steps and differ after three steps.
+\end{wsolution}
+\end{exercisebox}
+
+\paragraph{Interference.} After two steps the walker is at position $0$ with both coin values,
+$\frac{1}{2}\ket{0,0} + \frac{1}{2}\ket{0,1}$. The third coin operation maps this to
+$\frac{1}{2\sqrt{2}}\left(\ket{0,0} + \ket{0,1} + \ket{0,0} - \ket{0,1}\right) = \frac{1}{\sqrt{2}}\ket{0,0}$:
+the amplitudes of coin $0$ add and those of coin $1$ cancel. So everything at position $0$ moves to
+the left, position $-1$ gets probability $\sfrac{5}{8}$ instead of $\sfrac{3}{8}$, and position $1$
+gets $\sfrac{1}{8}$ instead of $\sfrac{3}{8}$. Probabilities cannot cancel, so the classical walk has
+no such effect. \cref{fig:lattice-1027} shows the amplitudes of the first four steps.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[xscale=1.2, yscale=1.05, every node/.style={font=\small}]
+        \foreach \n in {-4,...,4} {\node at (\n,0.95) {$\n$};}
+        \node[left] at (-4.7,0.95) {position};
+        \draw (-6.1,0.6) -- (6.3,0.6);
+        \foreach \t/\f in {0/1, 1/\frac{1}{\sqrt{2}}, 2/\frac{1}{2}, 3/\frac{1}{2\sqrt{2}}, 4/\frac{1}{4}} {
+                \node[left] at (-4.7,-\t) {$t = \t$};
+                \node[right] at (4.9,-\t) {$\times\; \f$};
+            }
+        \node (a00) at (0,0) {$(1,0)$};
+        \node (a1a) at (-1,-1) {$(1,0)$};
+        \node (a1b) at (1,-1) {$(0,1)$};
+        \node (a2a) at (-2,-2) {$(1,0)$};
+        \node (a2b) at (0,-2) {$(1,1)$};
+        \node (a2c) at (2,-2) {$(0,-1)$};
+        \node (a3a) at (-3,-3) {$(1,0)$};
+        \node (a3b) at (-1,-3) {$(2,1)$};
+        \node (a3c) at (1,-3) {$(-1,0)$};
+        \node (a3d) at (3,-3) {$(0,1)$};
+        \node (a4a) at (-4,-4) {$(1,0)$};
+        \node (a4b) at (-2,-4) {$(3,1)$};
+        \node (a4c) at (0,-4) {$(-1,1)$};
+        \node (a4d) at (2,-4) {$(1,-1)$};
+        \node (a4e) at (4,-4) {$(0,-1)$};
+        \foreach \a/\b in {a00/a1a, a00/a1b, a1a/a2a, a1a/a2b, a1b/a2b, a1b/a2c, a2a/a3a, a2a/a3b,
+                a2b/a3b, a2b/a3c, a2c/a3c, a2c/a3d, a3a/a4a, a3a/a4b, a3b/a4b, a3b/a4c, a3c/a4c,
+                a3c/a4d, a3d/a4d, a3d/a4e} {\draw[->, gray] (\a) -- (\b);}
+    \end{tikzpicture}
+    \caption{The Hadamard walk from $\ket{0,0}$. The pair $(x, y)$ at position $n$ in row $t$ stands
+        for $x\ket{n,0} + y\ket{n,1}$ in $\ket{\psi_t}$, times the factor on the right. By
+        \cref{eq:rec-1027} the first entry of a pair is the sum of the pair to its upper right, and the
+        second entry is the difference of the pair to its upper left.}
+    \label{fig:lattice-1027}
+\end{figure}
+
+\begin{example}[The Fourth Step]\label{exa:four-1027}
+    We compute $\ket{\psi_4}$ with \cref{eq:rec-1027}. In $\ket{\psi_3}$ the pairs
+    $\left(\alpha_{n,0}, \alpha_{n,1}\right)$, without the factor $\sfrac{1}{(2\sqrt{2})}$, are $(1,0)$,
+    $(2,1)$, $(-1,0)$, $(0,1)$ at the positions $-3, -1, 1, 3$.
+    \begin{enumerate}
+        \item Position $-4$: the pair to the upper right is $(1,0)$, with sum $1$. Nothing is to the
+              upper left. So the pair is $(1, 0)$.
+        \item Position $-2$: upper right $(2,1)$ with sum $3$, upper left $(1,0)$ with difference $1$.
+              So the pair is $(3, 1)$.
+        \item Position $0$: upper right $(-1,0)$ with sum $-1$, upper left $(2,1)$ with difference
+              $1$. So the pair is $(-1, 1)$.
+        \item Position $2$: upper right $(0,1)$ with sum $1$, upper left $(-1,0)$ with difference
+              $-1$. So the pair is $(1, -1)$.
+        \item Position $4$: upper left $(0,1)$ with difference $-1$. So the pair is $(0, -1)$.
+    \end{enumerate}
+    Each step multiplies the factor by $\sfrac{1}{\sqrt{2}}$, so
+    \[\ket{\psi_4} = \tfrac{1}{4}\left(\ket{-4,0} + 3\ket{-2,0} + \ket{-2,1} - \ket{0,0} + \ket{0,1}
+        + \ket{2,0} - \ket{2,1} - \ket{4,1}\right).\]
+    The positions $-4, -2, 0, 2, 4$ have probabilities
+    $\sfrac{1}{16}$, $\sfrac{10}{16}$, $\sfrac{2}{16}$, $\sfrac{2}{16}$, $\sfrac{1}{16}$, which add up
+    to $1$. The classical walk has $\sfrac{1}{16}$, $\sfrac{4}{16}$, $\sfrac{6}{16}$, $\sfrac{4}{16}$,
+    $\sfrac{1}{16}$.
+\end{example}
+
+\section{Bias, the Symmetric Coin and the Spread}
+
+\paragraph{Negative bias.} The classical walk has expected position $0$. The Hadamard walk from
+$\ket{0,0}$ has expected position
+\begin{align*}
+    (-3) \cdot \tfrac{1}{8} + (-1) \cdot \tfrac{5}{8} + 1 \cdot \tfrac{1}{8} + 3 \cdot \tfrac{1}{8}
+     & = -\tfrac{1}{2} &  & \text{after three steps (\cref{ex:three-1027})},  \\
+    (-4) \cdot \tfrac{1}{16} + (-2) \cdot \tfrac{10}{16} + 0 \cdot \tfrac{2}{16} + 2 \cdot \tfrac{2}{16} + 4 \cdot \tfrac{1}{16}
+     & = -1            &  & \text{after four steps (\cref{exa:four-1027})}.
+\end{align*}
+It drifts to the left. For large $t$ the expected position is about $-ct$ for a constant $c > 0$; we
+use this without proof (for $t = 100$ it is about $-29$, \cref{fig:walk100-1027}). The walk from
+$\ket{0,0}$ is not mirror symmetric: the start state gives the coin value $0$ and not $1$, and $H$
+treats the two coin values differently. The coin
+\[Y = \frac{1}{\sqrt{2}} \begin{pmatrix} 1 & i \\ i & 1 \end{pmatrix},
+    \qquad
+    Y\ket{0} = \tfrac{1}{\sqrt{2}}\left(\ket{0} + i\ket{1}\right),
+    \quad
+    Y\ket{1} = \tfrac{1}{\sqrt{2}}\left(i\ket{0} + \ket{1}\right),\]
+treats them in the same way: $Y\ket{q} = \frac{1}{\sqrt{2}}\left(\ket{q} + i\ket{1-q}\right)$ for both
+$q$. It is unitary because its columns are orthonormal: each has norm
+$\frac{1}{2}\left(1 + \abs{i}^2\right) = 1$, and their inner product is
+$\frac{1}{2}\left(\overline{1} \cdot i + \overline{i} \cdot 1\right) = \frac{1}{2}(i - i) = 0$. With this coin \cref{eq:rec-1027} becomes
+\begin{equation}\label{eq:recy-1027}
+    \alpha'_{n,0} = \tfrac{1}{\sqrt{2}}\left(\alpha_{n+1,0} + i\,\alpha_{n+1,1}\right),
+    \qquad
+    \alpha'_{n,1} = \tfrac{1}{\sqrt{2}}\left(i\,\alpha_{n-1,0} + \alpha_{n-1,1}\right).
+\end{equation}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:ycoin-1027}
+    Does the coin $Y$ alone remove the bias? Compute the first four steps of the walk with coin $Y$
+    from $\ket{0,0}$ and the probabilities of the positions.
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    No. We write the pairs $\left(\alpha_{n,0}, \alpha_{n,1}\right)$ and use \cref{eq:recy-1027}: the
+    first entry is $x + iy$ for the pair $(x, y)$ to the upper right, and the second entry is
+    $ix + y$ for the pair $(x, y)$ to the upper left.
+    \begin{center}
+        \small\setlength{\tabcolsep}{4pt}
+        \begin{tabular}{lcccccccccl}
+            \toprule
+            Steps   & $-4$    & $-3$    & $-2$     & $-1$     & $0$       & $1$      & $2$       & $3$     & $4$     & Factor                    \\ \midrule
+            $t = 1$ &         &         &          & $(1,0)$  &           & $(0,i)$  &           &         &         & $\sfrac{1}{\sqrt{2}}$     \\
+            $t = 2$ &         &         & $(1,0)$  &          & $(-1,i)$  &          & $(0,i)$   &         &         & $\sfrac{1}{2}$            \\
+            $t = 3$ &         & $(1,0)$ &          & $(-2,i)$ &           & $(-1,0)$ &           & $(0,i)$ &         & $\sfrac{1}{(2\sqrt{2})}$  \\
+            $t = 4$ & $(1,0)$ &         & $(-3,i)$ &          & $(-1,-i)$ &          & $(-1,-i)$ &         & $(0,i)$ & $\sfrac{1}{4}$            \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    For example, at $t = 3$ and position $-1$ the pair to the upper right is $(-1, i)$, which gives
+    $-1 + i \cdot i = -2$, and the pair to the upper left is $(1, 0)$, which gives $i \cdot 1 + 0 = i$.
+    At position $1$ the pair to the upper left is $(-1, i)$, which gives $i \cdot (-1) + i = 0$: the
+    amplitudes cancel as for the Hadamard coin. So after three steps
+    \[\ket{\psi_3} = \tfrac{1}{2\sqrt{2}}\left(\ket{-3,0} - 2\ket{-1,0} + i\ket{-1,1} - \ket{1,0} + i\ket{3,1}\right),\]
+    and the positions $-3, -1, 1, 3$ have probabilities $\sfrac{1}{8}$, $\sfrac{5}{8}$,
+    $\sfrac{1}{8}$, $\sfrac{1}{8}$. After four steps the positions $-4, -2, 0, 2, 4$ have
+    probabilities $\sfrac{1}{16}$, $\sfrac{10}{16}$, $\sfrac{2}{16}$, $\sfrac{2}{16}$, $\sfrac{1}{16}$.
+    These are the probabilities of the Hadamard walk (\cref{ex:three-1027,exa:four-1027}).
+
+    This holds for every $t$. Let $\alpha_{n,q}$ be the amplitudes of the Hadamard walk and
+    $\beta_{n,q}$ those of the walk with coin $Y$, both from $\ket{0,0}$ after $t$ steps. We show
+    by induction on $t$ that
+    \[\beta_{n,q} = (-1)^{(t+n)/2} (-i)^q \alpha_{n,q}.\]
+    For $t = 0$ both states are $\ket{0,0}$. If it holds for $t$, then by
+    \cref{eq:rec-1027,eq:recy-1027} and $i \cdot (-i) = 1$,
+    \begin{align*}
+        \beta'_{n,0} & = \tfrac{1}{\sqrt{2}} (-1)^{(t+n+1)/2}\left(\alpha_{n+1,0} + i(-i)\,\alpha_{n+1,1}\right)
+        = (-1)^{(t+1+n)/2}\, \alpha'_{n,0},                                                                    \\
+        \beta'_{n,1} & = \tfrac{1}{\sqrt{2}} (-1)^{(t+n-1)/2}\left(i\,\alpha_{n-1,0} + (-i)\,\alpha_{n-1,1}\right)
+        = (-1)^{(t+n-1)/2}\, i\, \alpha'_{n,1}                                                                 \\
+                     & = (-1)^{(t+1+n)/2} (-i)\, \alpha'_{n,1}.
+    \end{align*}
+    So $\abs{\beta_{n,q}} = \abs{\alpha_{n,q}}$, and the two walks have the same position
+    probabilities after every number of steps. The coin $Y$ alone does not remove the bias.
+\end{wsolution}
+\end{exercisebox}
+
+The bias goes away when the start state is also symmetric.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:symmetric-1027}
+    Let the coin be $Y$ and let the walk start in
+    $\ket{\psi_0} = \ket{0} \otimes \frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)$. Show that after
+    every number $t$ of steps the positions $n$ and $-n$ have the same probability. Find the
+    probabilities of the positions after $3$ and after $4$ steps.
+\end{exercise}
+\tcblower
+\begin{proof}
+    Let $R$ be the linear map with $R\ket{n,q} = \ket{-n, 1-q}$: it mirrors the position and flips
+    the coin.
+
+    \emph{Step 1: $R$ commutes with $S$.} On the basis states,
+    \begin{align*}
+        SR\ket{n,0} & = S\ket{-n,1} = \ket{-n+1,1} = R\ket{n-1,0} = RS\ket{n,0}, \\
+        SR\ket{n,1} & = S\ket{-n,0} = \ket{-n-1,0} = R\ket{n+1,1} = RS\ket{n,1}.
+    \end{align*}
+
+    \emph{Step 2: $R$ commutes with $C$.} Since
+    $C\ket{n,q} = \frac{1}{\sqrt{2}}\left(\ket{n,q} + i\ket{n,1-q}\right)$ for both $q$,
+    \[RC\ket{n,q} = \tfrac{1}{\sqrt{2}}\left(\ket{-n,1-q} + i\ket{-n,q}\right) = C\ket{-n,1-q} = CR\ket{n,q}.\]
+
+    \emph{Step 3: the state is mirror symmetric.} By Steps 1 and 2, $R$ commutes with $U = SC$ and
+    with $U^t$. The start state satisfies
+    $R\ket{\psi_0} = \frac{1}{\sqrt{2}}\left(\ket{0,1} + \ket{0,0}\right) = \ket{\psi_0}$, so
+    $R\ket{\psi_t} = RU^t\ket{\psi_0} = U^tR\ket{\psi_0} = \ket{\psi_t}$. For
+    $\ket{\psi_t} = \sum_{n,q}\alpha_{n,q}\ket{n,q}$ we have
+    $R\ket{\psi_t} = \sum_{n,q}\alpha_{n,q}\ket{-n,1-q}$. Comparing the coefficients of
+    $\ket{-n,1-q}$ gives $\alpha_{-n,1-q} = \alpha_{n,q}$, so
+    \[\prob{\text{position } {-n}} = \abs{\alpha_{-n,0}}^2 + \abs{\alpha_{-n,1}}^2
+        = \abs{\alpha_{n,1}}^2 + \abs{\alpha_{n,0}}^2 = \prob{\text{position } n}.\]
+
+    \emph{Step 4: the probabilities.} Let $\ket{\chi_t} = U^t\ket{0,0}$ be the state of
+    \cref{ex:ycoin-1027}, with amplitudes $\beta_{n,q}$ and position probabilities $p_t(n)$. Since
+    $R\ket{0,0} = \ket{0,1}$, the walk from $\ket{0,1}$ has the state $U^tR\ket{0,0} = R\ket{\chi_t}$,
+    the mirror image. By linearity
+    $\ket{\psi_t} = \frac{1}{\sqrt{2}}\left(\ket{\chi_t} + R\ket{\chi_t}\right)$, so
+    $\alpha_{n,q} = \frac{1}{\sqrt{2}}\left(\beta_{n,q} + \beta_{-n,1-q}\right)$. In the table of
+    \cref{ex:ycoin-1027} every first entry is real and every second entry is a real multiple of $i$,
+    and \cref{eq:recy-1027} keeps this for all $t$. So of the two numbers $\beta_{n,q}$ and
+    $\beta_{-n,1-q}$ one is real and the other a real multiple of $i$, and
+    $\abs{\alpha_{n,q}}^2 = \frac{1}{2}\left(\abs{\beta_{n,q}}^2 + \abs{\beta_{-n,1-q}}^2\right)$.
+    Adding the two values of $q$,
+    \[\prob{\text{position } n} = \tfrac{1}{2}\left(p_t(n) + p_t(-n)\right).\]
+    For $t = 3$ this gives $\sfrac{1}{8}$, $\sfrac{3}{8}$, $\sfrac{3}{8}$, $\sfrac{1}{8}$ at the
+    positions $-3, -1, 1, 3$, the same as the classical walk. For $t = 4$ it gives
+    $\sfrac{1}{16}$, $\sfrac{6}{16}$, $\sfrac{2}{16}$, $\sfrac{6}{16}$, $\sfrac{1}{16}$ at the positions
+    $-4, -2, 0, 2, 4$. The classical walk has $\sfrac{6}{16}$ at position $0$ and the quantum walk
+    only $\sfrac{2}{16}$: the probability moves away from the start.
+\end{proof}
+\end{exercisebox}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[name=cl, width=5.9cm, height=4.6cm, xmin=-100, xmax=100, ymin=0, ymax=0.14,
+                xtick={-100,0,100}, ytick={0,0.05,0.1}, yticklabels={$0$,$0.05$,$0.1$},
+                tick label style={font=\scriptsize}, title style={font=\small},
+                title={classical}, xlabel={\small position $n$}]
+            \addplot[thick] coordinates {
+                    (-100,0.0000) (-98,0.0000) (-96,0.0000) (-94,0.0000) (-92,0.0000) (-90,0.0000) (-88,0.0000)
+                    (-86,0.0000) (-84,0.0000) (-82,0.0000) (-80,0.0000) (-78,0.0000) (-76,0.0000) (-74,0.0000)
+                    (-72,0.0000) (-70,0.0000) (-68,0.0000) (-66,0.0000) (-64,0.0000) (-62,0.0000) (-60,0.0000)
+                    (-58,0.0000) (-56,0.0000) (-54,0.0000) (-52,0.0000) (-50,0.0000) (-48,0.0000) (-46,0.0000)
+                    (-44,0.0000) (-42,0.0000) (-40,0.0000) (-38,0.0001) (-36,0.0001) (-34,0.0002) (-32,0.0005)
+                    (-30,0.0009) (-28,0.0016) (-26,0.0027) (-24,0.0045) (-22,0.0071) (-20,0.0108) (-18,0.0159)
+                    (-16,0.0223) (-14,0.0301) (-12,0.0390) (-10,0.0485) (-8,0.0580) (-6,0.0666) (-4,0.0735)
+                    (-2,0.0780) (0,0.0796) (2,0.0780) (4,0.0735) (6,0.0666) (8,0.0580) (10,0.0485) (12,0.0390)
+                    (14,0.0301) (16,0.0223) (18,0.0159) (20,0.0108) (22,0.0071) (24,0.0045) (26,0.0027)
+                    (28,0.0016) (30,0.0009) (32,0.0005) (34,0.0002) (36,0.0001) (38,0.0001) (40,0.0000)
+                    (42,0.0000) (44,0.0000) (46,0.0000) (48,0.0000) (50,0.0000) (52,0.0000) (54,0.0000)
+                    (56,0.0000) (58,0.0000) (60,0.0000) (62,0.0000) (64,0.0000) (66,0.0000) (68,0.0000)
+                    (70,0.0000) (72,0.0000) (74,0.0000) (76,0.0000) (78,0.0000) (80,0.0000) (82,0.0000)
+                    (84,0.0000) (86,0.0000) (88,0.0000) (90,0.0000) (92,0.0000) (94,0.0000) (96,0.0000)
+                    (98,0.0000) (100,0.0000)
+                };
+        \end{axis}
+        \begin{axis}[name=ha, at={(cl.east)}, anchor=west, xshift=4mm, width=5.9cm, height=4.6cm,
+                xmin=-100, xmax=100, ymin=0, ymax=0.14,
+                xtick={-100,0,100}, ytick={0,0.05,0.1}, yticklabels={},
+                tick label style={font=\scriptsize}, title style={font=\small},
+                title={coin $H$, start $\ket{0,0}$}, xlabel={\small position $n$}]
+            \addplot[thick] coordinates {
+                    (-100,0.0000) (-98,0.0000) (-96,0.0000) (-94,0.0000) (-92,0.0000) (-90,0.0000) (-88,0.0000)
+                    (-86,0.0000) (-84,0.0000) (-82,0.0000) (-80,0.0000) (-78,0.0000) (-76,0.0005) (-74,0.0048)
+                    (-72,0.0260) (-70,0.0829) (-68,0.1304) (-66,0.0625) (-64,0.0067) (-62,0.0648) (-60,0.0099)
+                    (-58,0.0417) (-56,0.0101) (-54,0.0360) (-52,0.0052) (-50,0.0294) (-48,0.0130) (-46,0.0104)
+                    (-44,0.0237) (-42,0.0101) (-40,0.0076) (-38,0.0176) (-36,0.0146) (-34,0.0065) (-32,0.0075)
+                    (-30,0.0128) (-28,0.0133) (-26,0.0095) (-24,0.0063) (-22,0.0061) (-20,0.0076) (-18,0.0091)
+                    (-16,0.0095) (-14,0.0090) (-12,0.0082) (-10,0.0074) (-8,0.0069) (-6,0.0065) (-4,0.0064)
+                    (-2,0.0063) (0,0.0063) (2,0.0063) (4,0.0063) (6,0.0062) (8,0.0060) (10,0.0057) (12,0.0053)
+                    (14,0.0047) (16,0.0044) (18,0.0046) (20,0.0054) (22,0.0066) (24,0.0072) (26,0.0062)
+                    (28,0.0041) (30,0.0032) (32,0.0054) (34,0.0079) (36,0.0060) (38,0.0026) (40,0.0053)
+                    (42,0.0087) (44,0.0038) (46,0.0039) (48,0.0096) (50,0.0028) (52,0.0070) (54,0.0077)
+                    (56,0.0035) (58,0.0108) (60,0.0031) (62,0.0110) (64,0.0089) (66,0.0031) (68,0.0218)
+                    (70,0.0211) (72,0.0085) (74,0.0019) (76,0.0002) (78,0.0000) (80,0.0000) (82,0.0000)
+                    (84,0.0000) (86,0.0000) (88,0.0000) (90,0.0000) (92,0.0000) (94,0.0000) (96,0.0000)
+                    (98,0.0000) (100,0.0000)
+                };
+        \end{axis}
+        \begin{axis}[at={(ha.east)}, anchor=west, xshift=4mm, width=5.9cm, height=4.6cm,
+                xmin=-100, xmax=100, ymin=0, ymax=0.14,
+                xtick={-100,0,100}, ytick={0,0.05,0.1}, yticklabels={},
+                tick label style={font=\scriptsize}, title style={font=\small},
+                title={coin $Y$, symmetric start}, xlabel={\small position $n$}]
+            \addplot[thick] coordinates {
+                    (-100,0.0000) (-98,0.0000) (-96,0.0000) (-94,0.0000) (-92,0.0000) (-90,0.0000) (-88,0.0000)
+                    (-86,0.0000) (-84,0.0000) (-82,0.0000) (-80,0.0000) (-78,0.0000) (-76,0.0004) (-74,0.0033)
+                    (-72,0.0173) (-70,0.0520) (-68,0.0761) (-66,0.0328) (-64,0.0078) (-62,0.0379) (-60,0.0065)
+                    (-58,0.0263) (-56,0.0068) (-54,0.0218) (-52,0.0061) (-50,0.0161) (-48,0.0113) (-46,0.0071)
+                    (-44,0.0137) (-42,0.0094) (-40,0.0064) (-38,0.0101) (-36,0.0103) (-34,0.0072) (-32,0.0065)
+                    (-30,0.0080) (-28,0.0087) (-26,0.0079) (-24,0.0068) (-22,0.0064) (-20,0.0065) (-18,0.0068)
+                    (-16,0.0069) (-14,0.0069) (-12,0.0067) (-10,0.0066) (-8,0.0064) (-6,0.0064) (-4,0.0063)
+                    (-2,0.0063) (0,0.0063) (2,0.0063) (4,0.0063) (6,0.0064) (8,0.0064) (10,0.0066) (12,0.0067)
+                    (14,0.0069) (16,0.0069) (18,0.0068) (20,0.0065) (22,0.0064) (24,0.0068) (26,0.0079)
+                    (28,0.0087) (30,0.0080) (32,0.0065) (34,0.0072) (36,0.0103) (38,0.0101) (40,0.0064)
+                    (42,0.0094) (44,0.0137) (46,0.0071) (48,0.0113) (50,0.0161) (52,0.0061) (54,0.0218)
+                    (56,0.0068) (58,0.0263) (60,0.0065) (62,0.0379) (64,0.0078) (66,0.0328) (68,0.0761)
+                    (70,0.0520) (72,0.0173) (74,0.0033) (76,0.0004) (78,0.0000) (80,0.0000) (82,0.0000)
+                    (84,0.0000) (86,0.0000) (88,0.0000) (90,0.0000) (92,0.0000) (94,0.0000) (96,0.0000)
+                    (98,0.0000) (100,0.0000)
+                };
+        \end{axis}
+    \end{tikzpicture}
+    \caption{The probability of position $n$ after $t = 100$ steps (even $n$ only; odd positions have
+        probability $0$). The standard deviations are $10$, about $45.7$ and about $54.1$.}
+    \label{fig:walk100-1027}
+\end{figure}
+
+\paragraph{The spread.} \cref{fig:walk100-1027} shows the three walks after $t = 100$ steps. The
+classical walk stays within a few multiples of $\sqrt{t} = 10$ of the start. The Hadamard walk from
+$\ket{0,0}$ has most of its probability on the left, and the walk with the symmetric coin and the
+symmetric start has two equal peaks. Both quantum walks are spread over the positions between about
+$-\sfrac{t}{\sqrt{2}}$ and $\sfrac{t}{\sqrt{2}}$, and their standard deviation grows like $t$, where the
+classical one is $\sqrt{t}$ (\cref{lem:classical-1027}). We use both facts without proof.
+
+\begin{center}
+    \begin{tabular}{lcc}
+        \toprule
+                                      & Classical walk    & Quantum walk    \\ \midrule
+        One step                      & random $\pm 1$    & $U = SC$        \\
+        Typical distance after $t$ steps & $\bigTh{\sqrt{t}}$ & $\bigTh{t}$  \\
+        Steps to spread to distance $d$ & $\bigTh{d^2}$   & $\bigTh{d}$     \\ \bottomrule
+    \end{tabular}
+\end{center}
+
+So the quantum walk spreads to distance $d$ in about $d$ steps, where the classical walk needs about
+$d^2$ steps (\cref{lem:classical-1027}): a quadratic speedup in how far the walk spreads.

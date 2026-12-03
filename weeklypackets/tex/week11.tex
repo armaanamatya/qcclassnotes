@@ -1,0 +1,479 @@
+\section{Week 11: Phase Estimation and the Quantum Fourier Transform}\label{sec:week11}
+
+Lecture of November 3.
+
+\begin{opentable}
+    \openrow{ex:fourfn-1103}{Exercise: $V\ket{\phi_{ab}} = \ket{ab}$, one query for four functions}
+    \openrow{ex:unitary-eig-1103}{Exercise: eigenvalues of a unitary have absolute value $1$}
+    \openrow{exa:phases-1103}{The phases of $Z$, $P$ and $Z_f$}
+    \openrow{lem:ctrlpower-1103}{The controlled power from $2^m - 1$ controlled-$U$ gates}
+    \openrow{fig:qpe-1103}{The phase estimation circuit}
+    \openrow{ex:qpe-states-1103}{Exercise: the states after steps 1 and 2}
+    \openrow{lem:roots-1103}{Sums of roots of unity}
+    \openrow{ex:qft-1103}{Exercise: the box `?' is $W = \mathrm{QFT}^{-1}$}
+    \openrow{exa:qft-small-1103}{$\mathrm{QFT}_2 = H$ and the matrix $\mathrm{QFT}_4$}
+    \openrow{thm:qpe-1103}{Phase estimation for phases $\sfrac{j}{2^m}$}
+    \openrow{ex:superposition-1103}{Exercise: a superposition of eigenvectors as input}
+    \openrow{ex:reflect-1103}{Exercise: the reflection about an eigenvector}
+\end{opentable}
+
+\subsection{One Query for Four Functions}
+
+After the query the first two qubits are in the state
+$\frac{1}{2}\sum_{x} (-1)^{f(x)}\ket{x}$, which is $\ket{\phi_{ab}}$ for $f = f_{ab}$. The gate
+$V = 2\ket{h}\bra{h} - I$ with $\ket{h} = \frac{1}{2}\left(\ket{00} + \ket{01} + \ket{10} + \ket{11}\right)$
+is the inversion about the mean: it sends every amplitude $\alpha$ to $2\mu - \alpha$, where $\mu$
+is the mean of the four amplitudes. It maps $\ket{\phi_{ab}}$ to $\ket{ab}$.
+
+\begin{exercisebox}
+\begin{pproblem}[The function $f_{10}$]\label{pp:w11-f10}
+    The black box holds $f_{10}$. Write the state after every step of the circuit for the four
+    functions. How many queries does a classical algorithm need?
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{fig:fourfn-1103}; \scr{ex:fourfn-1103}; \scr{lem:diffusion-1006}}
+    The circuit is: Hadamard gates, one query, the gate $V$ on the first two qubits, measurement.
+    \begin{enumerate}
+        \item After the Hadamard gates:
+              $\frac{1}{2}\left(\ket{00} + \ket{01} + \ket{10} + \ket{11}\right)
+                  \frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)$.
+        \item After the query: $f_{10}(x) = 1$ only for $x = 10$, so only $\ket{10}$ changes its
+              sign. The first two qubits are in
+              $\frac{1}{2}\left(\ket{00} + \ket{01} - \ket{10} + \ket{11}\right) = \ket{\phi_{10}}$,
+              and the third qubit is unchanged.
+        \item After $V$: the amplitudes are
+              $\left(\frac{1}{2}, \frac{1}{2}, -\frac{1}{2}, \frac{1}{2}\right)$ with mean
+              $\mu = \frac{1}{4}$. Each amplitude $\alpha$ becomes $\frac{1}{2} - \alpha$, which
+              gives $(0, 0, 1, 0)$, the state $\ket{10}$.
+        \item The measurement gives $10$ with probability $1$, after one query.
+        \item Classically: query three inputs, for example $00$, $01$ and $11$. All three answers
+              are $0$, so the function is $f_{10}$. After two answers $0$ two functions are still
+              possible, so $3$ queries are needed in the worst case. \qedhere
+    \end{enumerate}
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[Other functions in the box]\label{pp:w11-other}
+    The same circuit is run with a function $g$ that is not one of the four. What does it output if
+    \begin{enumerate}[label=(\alph*)]
+        \item $g$ is $0$ on all inputs,
+        \item $g = 1 - f_{01}$, which is $1$ on all inputs except $01$,
+        \item $g(00) = g(11) = 1$ and $g(01) = g(10) = 0$?
+        \item Show that no gate in place of $V$ makes the circuit tell the function of (a) from
+              $f_{00}$ with certainty.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:fourfn-1103}; \scr{lem:diffusion-1006}}
+    We write the state of the first two qubits after the query as the vector of its four amplitudes,
+    in the order $00, 01, 10, 11$.
+
+    (a) No sign changes: the state is $\ket{h} = \frac{1}{2}(1, 1, 1, 1)$. The mean is
+    $\frac{1}{2}$, so $V$ leaves it unchanged. Each output has probability $\sfrac{1}{4}$.
+
+    (b) The state is $\frac{1}{2}(-1, 1, -1, -1) = -\ket{\phi_{01}}$, and $V$ maps it to
+    $-\ket{01}$. The output is $01$ with probability $1$: the factor $-1$ does not change any
+    probability, so the circuit cannot tell $f_{01}$ from $1 - f_{01}$.
+
+    (c) The state is $\frac{1}{2}(-1, 1, 1, -1)$ with mean $0$, so $V$ flips all four signs:
+    $\frac{1}{2}(1, -1, -1, 1)$. Each output has probability $\sfrac{1}{4}$, and the circuit learns
+    nothing. This is Grover's algorithm with $a = \sfrac{N}{2}$.
+
+    (d) Let a unitary $W$ stand in place of $V$.
+    \begin{enumerate}
+        \item The two states after the query are $\ket{h}$ and $\ket{\phi_{00}}$, with
+              $\braket{h}{\phi_{00}} = \frac{1}{4}(-1 + 1 + 1 + 1) = \frac{1}{2}$.
+        \item $W$ preserves inner products, so $W\ket{h}$ and $W\ket{\phi_{00}}$ also have inner
+              product $\frac{1}{2}$.
+        \item If the measurement told the two functions apart with certainty, no basis state would
+              have a nonzero amplitude in both $W\ket{h}$ and $W\ket{\phi_{00}}$. Then their inner
+              product would be $0$.
+    \end{enumerate}
+    So the circuit works for the four functions $f_{ab}$ because their states are orthonormal, and
+    two qubits have room for only four orthonormal states.
+\end{wsolution}
+\end{exercisebox}
+
+\subsection{Eigenvalues and Phases}
+
+If $U\ket{\psi} = e^{2\pi i\theta}\ket{\psi}$ with $\theta \in [0, 1)$, then $\theta$ is the phase of
+$\ket{\psi}$. Every eigenvalue of a unitary has absolute value $1$. Some values:
+\begin{center}
+    \begin{tabular}{lcccccc}
+        \toprule
+        $\theta$             & $0$ & $\sfrac{1}{8}$              & $\sfrac{1}{4}$ & $\sfrac{1}{2}$ & $\sfrac{3}{4}$ & $\sfrac{7}{8}$              \\ \midrule
+        $e^{2\pi i\theta}$   & $1$ & $\frac{1}{\sqrt{2}}(1 + i)$ & $i$            & $-1$           & $-i$           & $\frac{1}{\sqrt{2}}(1 - i)$ \\ \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{exercisebox}
+\begin{pproblem}[Phases of $T$, $H$ and $Y$]\label{pp:w11-phases}
+    Find the eigenvectors and their phases $\theta \in [0, 1)$ for
+    \begin{enumerate}[label=(\alph*)]
+        \item $T = \left(\begin{smallmatrix} 1 & 0 \\ 0 & e^{i\pi/4} \end{smallmatrix}\right)$,
+        \item the Hadamard gate $H$,
+        \item the coin $Y = \frac{1}{\sqrt{2}}\left(\begin{smallmatrix} 1 & i \\ i & 1 \end{smallmatrix}\right)$
+              of October 27.
+        \item Which of the numbers $2$, $1 + i$, $-i$ and $\frac{3 + 4i}{5}$ can be eigenvalues of a
+              unitary? Give the phase where there is one.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:unitary-eig-1103}; \scr{exa:phases-1103}; \scr{ex:xphase-1103}; \scr{lem:hh-0915}}
+    (a) $T\ket{0} = \ket{0}$, phase $0$. $T\ket{1} = e^{i\pi/4}\ket{1} = e^{2\pi i \cdot \frac{1}{8}}\ket{1}$,
+    phase $\sfrac{1}{8}$.
+
+    (b) We look for vectors $(x, y)^T$ with $H(x, y)^T = \lambda (x, y)^T$, that is
+    $x + y = \sqrt{2}\,\lambda x$ and $x - y = \sqrt{2}\,\lambda y$.
+    \begin{enumerate}
+        \item $H^2 = I$, so an eigenvalue $\lambda$ has $\lambda^2 = 1$: $\lambda = 1$ (phase $0$)
+              or $\lambda = -1$ (phase $\sfrac{1}{2}$).
+        \item $\lambda = 1$: the first equation gives $y = (\sqrt{2} - 1)x$. The second holds too:
+              $x - y = (2 - \sqrt{2})x = \sqrt{2}\,(\sqrt{2} - 1)x = \sqrt{2}\,y$. The eigenvector
+              is $(1, \sqrt{2} - 1)^T$.
+        \item $\lambda = -1$: the first equation gives $y = -(\sqrt{2} + 1)x$. The second holds
+              too: $x - y = (2 + \sqrt{2})x = \sqrt{2}\,(\sqrt{2} + 1)x = -\sqrt{2}\,y$. The
+              eigenvector is $(1, -\sqrt{2} - 1)^T$.
+        \item Check: the two eigenvectors have the inner product
+              $1 - (\sqrt{2} - 1)(\sqrt{2} + 1) = 1 - 1 = 0$. Eigenvectors with different
+              eigenvalues are orthogonal.
+    \end{enumerate}
+
+    (c) With $\ket{\pm} = \frac{1}{\sqrt{2}}\left(\ket{0} \pm \ket{1}\right)$:
+    \[Y\ket{+} = \tfrac{1}{\sqrt{2}} \cdot \tfrac{1}{\sqrt{2}} \begin{pmatrix} 1 + i \\ i + 1 \end{pmatrix}
+        = \tfrac{1 + i}{\sqrt{2}} \ket{+},
+        \qquad
+        Y\ket{-} = \tfrac{1}{\sqrt{2}} \cdot \tfrac{1}{\sqrt{2}} \begin{pmatrix} 1 - i \\ i - 1 \end{pmatrix}
+        = \tfrac{1 - i}{\sqrt{2}} \ket{-}.\]
+    Since $\frac{1 + i}{\sqrt{2}} = e^{i\pi/4}$, the phase of $\ket{+}$ is $\sfrac{1}{8}$. And
+    $\frac{1 - i}{\sqrt{2}} = e^{-i\pi/4} = e^{2\pi i \cdot \frac{7}{8}}$, so the phase of $\ket{-}$
+    is $\sfrac{7}{8}$. It is not $-\sfrac{1}{8}$, because the phase lies in $[0, 1)$.
+
+    (d) $\abs{2} = 2$ and $\abs{1 + i} = \sqrt{2}$, so these two cannot be eigenvalues of a unitary.
+    $-i = e^{2\pi i \cdot \frac{3}{4}}$ has the phase $\sfrac{3}{4}$. $\abs{\frac{3 + 4i}{5}} =
+        \frac{1}{5}\sqrt{9 + 16} = 1$, so it can, with the phase
+    $\theta = \frac{1}{2\pi}\arctan\frac{4}{3} \approx 0.148$. This phase is not of the form
+    $\sfrac{j}{2^m}$ for a small $m$.
+\end{wsolution}
+\end{exercisebox}
+
+\subsection{Running Phase Estimation}
+
+The circuit: $H^{\otimes m}$ on the control register $\ket{0^m}$, then the controlled power
+$\ket{k}\ket{\psi} \mapsto \ket{k}\, U^k\ket{\psi}$, then $\mathrm{QFT}_{2^m}^{-1}$ on the control
+register, then the measurement. For $U\ket{\psi} = e^{2\pi i\theta}\ket{\psi}$ the state before the
+inverse Fourier transform is
+\[\frac{1}{\sqrt{2^m}} \sum_{k=0}^{2^m - 1} e^{2\pi i k\theta} \ket{k}\ket{\psi},\]
+and for $\theta = \sfrac{j}{2^m}$ the measurement gives $j$ with probability $1$. The circuit uses
+$2^m - 1$ applications of controlled-$U$.
+
+\begin{exercisebox}
+\begin{pproblem}[Phase estimation for $X$ with $m = 2$]\label{pp:w11-qpex}
+    Let $U = X$ and $m = 2$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Run the circuit with $\ket{\psi} = \ket{-} = \frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)$:
+              give the gates of the controlled power, the state after every step and the output.
+        \item The second register now starts in $\ket{0}$, which is not an eigenvector of $X$. What
+              does the circuit output?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:xphase-1103}; \scr{ex:qpe-states-1103}; \scr{exa:qft-small-1103};
+          \scr{thm:qpe-1103}; \scr{ex:superposition-1103}}
+    (a) $X\ket{-} = -\ket{-} = e^{2\pi i \cdot \frac{1}{2}}\ket{-}$, so $\theta = \frac{1}{2} =
+        \frac{2}{4}$ and we expect $j = 2$.
+    \begin{center}
+        \begin{tikzpicture}[scale=0.82, every node/.style={font=\small},
+                gate/.style={draw, fill=white, minimum size=6mm, inner sep=1pt},
+                meter/.style={draw, circle, fill=white, inner sep=1.5pt}]
+            \draw (0,2) -- (8.6,2);
+            \draw (0,1) -- (8.6,1);
+            \draw (0,0) -- (4.6,0);
+            \node[left] at (0,2) {$k_1$: $\ket{0}$};
+            \node[left] at (0,1) {$k_0$: $\ket{0}$};
+            \node[left] at (0,0) {$\ket{-}$};
+            \node[gate] at (1.2,2) {$H$};
+            \node[gate] at (1.2,1) {$H$};
+            \filldraw (2.8,1) circle (2pt);
+            \draw (2.8,1) -- (2.8,-0.25);
+            \draw (2.8,0) circle (0.25);
+            \draw[fill=white] (5.0,0.55) rectangle (6.7,2.45);
+            \node at (5.85,1.5) {$\mathrm{QFT}_4^{-1}$};
+            \node[meter] at (7.7,2) {$M$};
+            \node[meter] at (7.7,1) {$M$};
+            \node[right] at (8.6,2) {$1$};
+            \node[right] at (8.6,1) {$0$};
+            \node[right] at (4.6,0) {$\ket{-}$};
+        \end{tikzpicture}
+    \end{center}
+    \begin{enumerate}
+        \item \emph{The controlled power.} Controlled-$X$ with the control bit $k_0$, which is a
+              CNOT gate, and controlled-$X^2$ with the control bit $k_1$. Since $X^2 = I$, the
+              second gate does nothing and is not drawn.
+        \item \emph{After the Hadamard gates.}
+              $\frac{1}{2}\left(\ket{0} + \ket{1} + \ket{2} + \ket{3}\right)\ket{-}$, where
+              $\ket{k}$ stands for the two control bits $k_1 k_0$.
+        \item \emph{After the controlled power.} Since $X^k\ket{-} = (-1)^k\ket{-}$, the state is
+              \[\tfrac{1}{2}\left(\ket{0} - \ket{1} + \ket{2} - \ket{3}\right)\ket{-} = \ket{\phi_2}\ket{-},\]
+              because $\omega = i$ and $\omega^{2k} = (-1)^k$.
+        \item \emph{After $\mathrm{QFT}_4^{-1}$.} The control register is in
+              \[\frac{1}{2}
+                  \begin{pmatrix}
+                      1 & 1  & 1  & 1  \\
+                      1 & -i & -1 & i  \\
+                      1 & -1 & 1  & -1 \\
+                      1 & i  & -1 & -i
+                  \end{pmatrix}
+                  \cdot \frac{1}{2} \begin{pmatrix} 1 \\ -1 \\ 1 \\ -1 \end{pmatrix}
+                  = \frac{1}{4}
+                  \begin{pmatrix}
+                      1 - 1 + 1 - 1 \\ 1 + i - 1 - i \\ 1 + 1 + 1 + 1 \\ 1 - i - 1 + i
+                  \end{pmatrix}
+                  = \begin{pmatrix} 0 \\ 0 \\ 1 \\ 0 \end{pmatrix} = \ket{2} = \ket{10}.\]
+        \item \emph{Output.} $j = 2$, so $\theta = \sfrac{2}{4} = \sfrac{1}{2}$.
+    \end{enumerate}
+
+    (b) $\ket{0} = \frac{1}{\sqrt{2}}\left(\ket{+} + \ket{-}\right)$, where $\ket{+}$ has the phase
+    $0 = \sfrac{0}{4}$ and $\ket{-}$ has the phase $\sfrac{2}{4}$. By linearity the state before the
+    measurement is $\frac{1}{\sqrt{2}}\left(\ket{00}\ket{+} + \ket{10}\ket{-}\right)$. So the output
+    is $00$ with probability $\sfrac{1}{2}$ and $10$ with probability $\sfrac{1}{2}$: the phase of one
+    of the two eigenvectors, each with the probability $\abs{\sfrac{1}{\sqrt{2}}}^2$.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[Phase estimation for $T$ with $m = 3$]\label{pp:w11-qpet}
+    Let $U = T = \left(\begin{smallmatrix} 1 & 0 \\ 0 & e^{i\pi/4} \end{smallmatrix}\right)$ and
+    $\ket{\psi} = \ket{1}$, with $m = 3$ control qubits.
+    \begin{enumerate}[label=(\alph*)]
+        \item Which controlled gates make up the controlled power, and how many applications of
+              controlled-$T$ are these?
+        \item Give the state after the controlled power.
+        \item Show with the sums of roots of unity that $\mathrm{QFT}_8^{-1}$ maps the control
+              register to $\ket{001}$.
+        \item What is the smallest $m$ for which the theorem applies? What is the output for
+              $m = 4$?
+        \item \emph{Beyond the scribes.} Run the circuit with $m = 1$ for
+              $U = P = \left(\begin{smallmatrix} 1 & 0 \\ 0 & i \end{smallmatrix}\right)$ and
+              $\ket{\psi} = \ket{1}$, whose phase $\sfrac{1}{4}$ is not a multiple of
+              $\sfrac{1}{2}$.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{lem:ctrlpower-1103}; \scr{ex:qpe-states-1103}; \scr{lem:roots-1103};
+          \scr{ex:qft-1103}; \scr{thm:qpe-1103}; \scr{exa:qpe-m1-1103}}
+    (a) Controlled-$T$ with the control bit $k_0$, controlled-$T^2$ with $k_1$ and controlled-$T^4$
+    with $k_2$. Here $T^2 = P$ and $T^4 = Z$. These are $1 + 2 + 4 = 7 = 2^3 - 1$ applications of
+    controlled-$T$.
+
+    (b) $T\ket{1} = e^{2\pi i/8}\ket{1}$, so $\theta = \sfrac{1}{8}$ and $j = 1$. With
+    $\omega = e^{2\pi i/8}$ we have $T^k\ket{1} = \omega^k\ket{1}$, and the state is
+    \[\frac{1}{\sqrt{8}} \sum_{k=0}^{7} \omega^k \ket{k}\ket{1} = \ket{\phi_1}\ket{1}.\]
+
+    (c) The entry of $\mathrm{QFT}_8^{-1}$ in row $j'$ and column $k$ is
+    $\sfrac{\omega^{-j'k}}{\sqrt{8}}$. So after $\mathrm{QFT}_8^{-1}$ the amplitude of $\ket{j'}$ is
+    \[\frac{1}{8} \sum_{k=0}^{7} \omega^{-j'k}\, \omega^{k} = \frac{1}{8} \sum_{k=0}^{7} \omega^{k(1 - j')}
+        = \begin{cases} 1 & \text{if } j' = 1, \\ 0 & \text{otherwise,} \end{cases}\]
+    because for $0 \leq j' \leq 7$ the number $8$ divides $1 - j'$ only for $j' = 1$. The control
+    register is in $\ket{1} = \ket{001}$, and $\theta = \sfrac{1}{8}$.
+
+    (d) The theorem needs $\sfrac{1}{8} = \sfrac{j}{2^m}$ for an integer $j$, so $m \geq 3$. For
+    $m = 4$ we have $\sfrac{1}{8} = \sfrac{2}{16}$, so $j = 2$ and the output is $0010$, with
+    $2^4 - 1 = 15$ applications of controlled-$T$.
+
+    (e) For $m = 1$ the circuit is $H$, controlled-$P$, $H$ on one control qubit:
+    \[\ket{0}\ket{1}
+        \xrightarrow{\;H\;} \tfrac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)\ket{1}
+        \xrightarrow{\;\text{controlled-}P\;} \tfrac{1}{\sqrt{2}}\left(\ket{0} + i\ket{1}\right)\ket{1}
+        \xrightarrow{\;H\;} \left(\tfrac{1 + i}{2}\ket{0} + \tfrac{1 - i}{2}\ket{1}\right)\ket{1}.\]
+    Both outputs have probability $\abs{\frac{1 \pm i}{2}}^2 = \frac{1}{2}$. The output is $0$ or
+    $1$, that is $\theta = 0$ or $\theta = \sfrac{1}{2}$, the two multiples of $\sfrac{1}{2}$
+    nearest to $\sfrac{1}{4}$. So with too few control qubits the output is not certain. The scribe
+    only treats phases of the form $\sfrac{j}{2^m}$.
+\end{wsolution}
+\end{exercisebox}
+
+\subsection{The Quantum Fourier Transform}
+
+With $\omega = e^{2\pi i/M}$,
+\[\mathrm{QFT}_M\ket{j} = \frac{1}{\sqrt{M}} \sum_{k=0}^{M-1} \omega^{jk}\ket{k},
+    \qquad
+    \sum_{k=0}^{M-1} \omega^{kl} = \begin{cases} M & \text{if } M \text{ divides } l, \\ 0 & \text{otherwise.} \end{cases}\]
+Column $j$ of $\mathrm{QFT}_M$ is the vector $\frac{1}{\sqrt{M}}\left(1, \omega^j, \omega^{2j}, \dots\right)^T$.
+For $M = 4$, $\omega = i$ and the columns are $\frac{1}{2}(1, 1, 1, 1)$, $\frac{1}{2}(1, i, -1, -i)$,
+$\frac{1}{2}(1, -1, 1, -1)$ and $\frac{1}{2}(1, -i, -1, i)$.
+
+\begin{exercisebox}
+\begin{pproblem}[$\mathrm{QFT}_4$ on four states]\label{pp:w11-qft4}
+    Compute $\mathrm{QFT}_4$ of
+    \begin{enumerate}[label=(\alph*)]
+        \item $\ket{2}$,
+        \item $\frac{1}{2}\left(\ket{0} + \ket{1} + \ket{2} + \ket{3}\right)$,
+        \item $\frac{1}{\sqrt{2}}\left(\ket{0} + \ket{2}\right)$ and
+              $\frac{1}{\sqrt{2}}\left(\ket{1} + \ket{3}\right)$. What does a measurement give in
+              the two cases?
+        \item Is $\mathrm{QFT}_4 = H \otimes H$?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{def:qft-1103}; \scr{exa:qft-small-1103}; \scr{lem:wh-0924}}
+    By linearity, $\mathrm{QFT}_4$ of a state is the same combination of the columns.
+
+    (a) Column $2$: $\frac{1}{2}\left(\ket{0} - \ket{1} + \ket{2} - \ket{3}\right)$.
+
+    (b) Half the sum of the four columns:
+    $\frac{1}{4}\left(4,\ 1 + i - 1 - i,\ 1 - 1 + 1 - 1,\ 1 - i - 1 + i\right) = (1, 0, 0, 0)$, the
+    state $\ket{0}$.
+
+    (c) Add the columns $0$ and $2$, and the columns $1$ and $3$:
+    \begin{align*}
+        \mathrm{QFT}_4\, \tfrac{1}{\sqrt{2}}\left(\ket{0} + \ket{2}\right)
+         & = \tfrac{1}{2\sqrt{2}}\,(2, 0, 2, 0)^T = \tfrac{1}{\sqrt{2}}\left(\ket{0} + \ket{2}\right),  \\
+        \mathrm{QFT}_4\, \tfrac{1}{\sqrt{2}}\left(\ket{1} + \ket{3}\right)
+         & = \tfrac{1}{2\sqrt{2}}\,(2, 0, -2, 0)^T = \tfrac{1}{\sqrt{2}}\left(\ket{0} - \ket{2}\right).
+    \end{align*}
+    In both cases the measurement gives $0$ or $2$, each with probability $\sfrac{1}{2}$. The second
+    input is the first one shifted by $1$. The shift changes a sign in the output, not the
+    probabilities.
+
+    (d) No. All entries of $H \otimes H$ are $\pm\frac{1}{2}$, and $\mathrm{QFT}_4$ has the entries
+    $\pm\frac{i}{2}$. For example
+    $\mathrm{QFT}_4\ket{1} = \frac{1}{2}\left(\ket{0} + i\ket{1} - \ket{2} - i\ket{3}\right)$ and
+    $(H \otimes H)\ket{01} = \frac{1}{2}\left(\ket{00} - \ket{01} + \ket{10} - \ket{11}\right)$. The
+    two agree on $\ket{0}$, which both map to the equal superposition. Only for one qubit are they
+    the same: $\mathrm{QFT}_2 = H$.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[Roots of unity and $\mathrm{QFT}_3$]\label{pp:w11-roots}
+    \leavevmode
+    \begin{enumerate}[label=(\alph*)]
+        \item Let $\omega = e^{2\pi i/8}$. Compute $\sum_{k=0}^{7} \omega^{lk}$ for $l = 1$, $l = 4$,
+              $l = -3$ and $l = 16$.
+        \item Let $\omega = e^{2\pi i/3}$. Write $\omega$ and $\omega^2$ in the form $x + iy$ and
+              check that $1 + \omega + \omega^2 = 0$.
+        \item Write the matrix $\mathrm{QFT}_3$ and show that its columns are orthonormal.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{lem:roots-1103}; \scr{def:qft-1103}; \scr{ex:qft-1103}}
+    (a) The sum is $8$ if $8$ divides $l$ and $0$ otherwise. So it is $0$ for $l = 1$, for $l = 4$
+    and for $l = -3$, and it is $8$ for $l = 16$. For $l = 4$ this is also seen directly:
+    $\omega^4 = -1$ and the sum is $1 - 1 + 1 - 1 + 1 - 1 + 1 - 1 = 0$.
+
+    (b) $\omega = \cos\frac{2\pi}{3} + i\sin\frac{2\pi}{3} = -\frac{1}{2} + \frac{\sqrt{3}}{2}i$ and
+    $\omega^2 = \overline{\omega} = -\frac{1}{2} - \frac{\sqrt{3}}{2}i$. So
+    $1 + \omega + \omega^2 = 1 - \frac{1}{2} - \frac{1}{2} + 0 \cdot i = 0$.
+
+    (c) The entry in row $k$ and column $j$ is $\sfrac{\omega^{jk}}{\sqrt{3}}$, and
+    $\omega^4 = \omega$ because $\omega^3 = 1$:
+    \[\mathrm{QFT}_3 = \frac{1}{\sqrt{3}}
+        \begin{pmatrix}
+            1 & 1        & 1        \\
+            1 & \omega   & \omega^2 \\
+            1 & \omega^2 & \omega
+        \end{pmatrix}.\]
+    \begin{enumerate}
+        \item Every entry has absolute value $\sfrac{1}{\sqrt{3}}$, so every column has norm
+              $\sqrt{3 \cdot \frac{1}{3}} = 1$.
+        \item Columns $0$ and $1$: $\frac{1}{3}\left(1 + \omega + \omega^2\right) = 0$. Columns $0$
+              and $2$: $\frac{1}{3}\left(1 + \omega^2 + \omega\right) = 0$.
+        \item Columns $1$ and $2$, with the entries of column $1$ conjugated and
+              $\overline{\omega} = \omega^2$:
+              $\frac{1}{3}\left(1 + \overline{\omega}\,\omega^2 + \overline{\omega^2}\,\omega\right)
+                  = \frac{1}{3}\left(1 + \omega^4 + \omega^2\right)
+                  = \frac{1}{3}\left(1 + \omega + \omega^2\right) = 0$.
+    \end{enumerate}
+    So $\mathrm{QFT}_3$ is unitary. The Fourier transform is unitary for every $M$, not only for
+    powers of $2$.
+\end{wsolution}
+\end{exercisebox}
+
+\subsection{The Reflection by Phase Estimation}
+
+\begin{exercisebox}
+\begin{pproblem}[The reflection with one control qubit]\label{pp:w11-reflect}
+    Let $A = Z$, with the eigenvectors $\ket{0}$ (phase $0$) and $\ket{1}$ (phase $\sfrac{1}{2}$),
+    and $m = 1$.
+    \begin{enumerate}[label=(\alph*)]
+        \item What does the circuit ``estimate the phase, flip the sign unless the control register
+              is $0$, undo the phase estimation'' do to $\ket{0}\ket{\phi}$? How many applications
+              of controlled-$Z$ does it use?
+        \item Check this by following the state $\ket{0}\ket{+}$ through the circuit.
+        \item What does the circuit do if two orthonormal eigenvectors $\ket{\psi_1}$ and
+              $\ket{\psi_2}$ of $A$ both have the eigenvalue $1$?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:reflect-1103}; \scr{exa:qpe-m1-1103}}
+    (a) By the class exercise it reflects the second register about the eigenvector with the phase
+    $0$, here $\ket{0}$. The output is
+    $\ket{0}\left(2\ket{0}\bra{0} - I\right)\ket{\phi} = \ket{0}\, Z\ket{\phi}$, because
+    $2\ket{0}\bra{0} - I = \left(\begin{smallmatrix} 1 & 0 \\ 0 & -1 \end{smallmatrix}\right) = Z$.
+    It uses $2\left(2^1 - 1\right) = 2$ applications of controlled-$Z$.
+
+    (b) For $m = 1$ the phase estimation $E$ is $H$ on the control qubit, controlled-$Z$, $H$ on the
+    control qubit. Each of these gates is its own inverse, so $E^{-1}$ is the same three gates. On
+    one control qubit, ``flip the sign unless the control is $0$'' is the gate $Z$.
+    \begin{center}
+        \begin{tikzpicture}[scale=0.82, every node/.style={font=\small},
+                gate/.style={draw, fill=white, minimum size=6mm, inner sep=1pt}]
+            \draw (0,1) -- (9.6,1);
+            \draw (0,0) -- (9.6,0);
+            \node[left] at (0,1) {$\ket{0}$};
+            \node[left] at (0,0) {$\ket{\phi}$};
+            \node[right] at (9.6,1) {$\ket{0}$};
+            \node[right] at (9.6,0) {$Z\ket{\phi}$};
+            \node[gate] at (1.0,1) {$H$};
+            \filldraw (2.1,1) circle (2pt);
+            \draw (2.1,1) -- (2.1,0.37);
+            \node[gate] at (2.1,0) {$Z$};
+            \node[gate] at (3.2,1) {$H$};
+            \node[gate] at (4.8,1) {$Z$};
+            \node[gate] at (6.4,1) {$H$};
+            \filldraw (7.5,1) circle (2pt);
+            \draw (7.5,1) -- (7.5,0.37);
+            \node[gate] at (7.5,0) {$Z$};
+            \node[gate] at (8.6,1) {$H$};
+            \draw[decorate, decoration={brace, mirror, amplitude=4pt}] (0.6,-0.6) -- (3.6,-0.6)
+            node[midway, below=4pt] {$E$};
+            \draw[decorate, decoration={brace, mirror, amplitude=4pt}] (6.0,-0.6) -- (9.0,-0.6)
+            node[midway, below=4pt] {$E^{-1}$};
+            \node[below] at (4.8,-0.62) {flip};
+        \end{tikzpicture}
+    \end{center}
+    \begin{enumerate}
+        \item $H$: $\frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)\ket{+}$.
+        \item Controlled-$Z$, with $Z\ket{+} = \ket{-}$:
+              $\frac{1}{\sqrt{2}}\left(\ket{0}\ket{+} + \ket{1}\ket{-}\right)$.
+        \item $H$: $\frac{1}{2}\left(\ket{0} + \ket{1}\right)\ket{+} + \frac{1}{2}\left(\ket{0} - \ket{1}\right)\ket{-}
+                  = \frac{1}{\sqrt{2}}\left(\ket{0}\ket{0} + \ket{1}\ket{1}\right)$,
+              because $\ket{+} + \ket{-} = \sqrt{2}\,\ket{0}$ and $\ket{+} - \ket{-} = \sqrt{2}\,\ket{1}$.
+              The control qubit now holds $j = 0$ next to the eigenvector $\ket{0}$ and $j = 1$ next
+              to the eigenvector $\ket{1}$.
+        \item Flip: $\frac{1}{\sqrt{2}}\left(\ket{0}\ket{0} - \ket{1}\ket{1}\right)$.
+        \item $H$: $\frac{1}{2}\left(\ket{0} + \ket{1}\right)\ket{0} - \frac{1}{2}\left(\ket{0} - \ket{1}\right)\ket{1}
+                  = \frac{1}{\sqrt{2}}\left(\ket{0}\ket{-} + \ket{1}\ket{+}\right)$.
+        \item Controlled-$Z$, with $Z\ket{+} = \ket{-}$:
+              $\frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)\ket{-}$.
+        \item $H$: $\ket{0}\ket{-}$.
+    \end{enumerate}
+    The result is $\ket{0}\ket{-} = \ket{0}\, Z\ket{+}$, as in (a).
+
+    (c) Then the phase estimation writes $0^m$ next to both, the flip changes neither, and all other
+    eigenvectors get the sign $-1$. So the circuit reflects about the plane spanned by
+    $\ket{\psi_1}$ and $\ket{\psi_2}$: it applies
+    $2\left(\ket{\psi_1}\bra{\psi_1} + \ket{\psi_2}\bra{\psi_2}\right) - I$. This is why the class
+    exercise asks that only $\ket{\psi_1}$ has the eigenvalue $1$.
+\end{wsolution}
+\end{exercisebox}

@@ -1,0 +1,392 @@
+\section{Week 13: Superdense Coding, Teleportation and Nonlocal Games}\label{sec:week13}
+
+Lectures of November 17 and 19.
+
+\begin{opentable}
+    \openrow{def:bellstates-1117}{The four Bell states $\ket{\beta_{ab}}$}
+    \openrow{ex:bellbasis-1117}{Exercise: the Bell states are orthonormal}
+    \openrow{ex:superdense-1117}{Exercise: superdense coding gives $ab$ with probability $1$}
+    \openrow{ex:nohadamard-1117}{Exercise: Bob skips his gates}
+    \openrow{def:partial-1117}{Measuring one qubit}
+    \openrow{ex:teleport-1117}{Exercise: teleportation, the four outcomes}
+    \openrow{ex:nosignal-1117}{Exercise: Bob sees a fair coin before the two bits arrive}
+    \openrow{def:nonlocal-1119}{Nonlocal games and strategies}
+    \openrow{ex:deterministic-1119}{Exercise: random bits do not help}
+    \openrow{ex:ghz-classical-1119}{Exercise: GHZ game, classical strategies win at most $\sfrac{3}{4}$}
+    \openrow{ex:ghz-quantum-1119}{Exercise: GHZ game, the quantum strategy always wins}
+    \openrow{ex:chsh-simple-1119}{Exercise: CHSH game, the winning answers}
+\end{opentable}
+
+\subsection{Superdense Coding}
+
+Alice and Bob share $\ket{\phi^+} = \frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right)$. Alice applies
+$Z$ if $a = 1$ and then $X$ if $b = 1$, which gives the Bell state
+\[\ket{\beta_{ab}} = \left(X^b Z^a \otimes I\right)\ket{\phi^+}
+    = \frac{1}{\sqrt{2}}\left(\ket{b}\ket{0} + (-1)^a \ket{1 \oplus b}\ket{1}\right).\]
+Bob's CNOT and Hadamard gates decode it:
+$(H \otimes I)\,\mathrm{CNOT}\,\ket{\beta_{ab}} = (-1)^{ab}\ket{ab}$. A factor $-1$ on the whole
+state does not change a measurement.
+
+\begin{exercisebox}
+\begin{pproblem}[Alice applies her gates in the other order]\label{pp:w13-order}
+    In superdense coding Alice applies $X$ first (if $b = 1$) and then $Z$ (if $a = 1$), as in the
+    circuit below. Does Bob still read $ab$?
+    \begin{center}
+        \begin{tikzpicture}[scale=0.82,
+                gate/.style={draw, fill=white, minimum size=6mm, inner sep=1pt},
+                meter/.style={draw, circle, fill=white, inner sep=1.5pt},
+                every node/.style={font=\small}]
+            \draw (0,1) -- (8,1);
+            \draw (0,0) -- (8,0);
+            \draw[decorate, decoration={brace, amplitude=5pt}] (-0.2,-0.2) -- (-0.2,1.2)
+            node[midway, left=6pt] {$\ket{\phi^+}$};
+            \node[gate] at (1.2,1) {$X^b$};
+            \node[gate] at (2.6,1) {$Z^a$};
+            \draw[dashed] (3.8,-0.5) -- (3.8,1.6);
+            \filldraw (5,1) circle (2pt);
+            \draw (5,1) -- (5,-0.25);
+            \draw (5,0) circle (0.25);
+            \node[gate] at (6.4,1) {$H$};
+            \node[meter] at (8,1) {$M$};
+            \node[meter] at (8,0) {$M$};
+        \end{tikzpicture}
+    \end{center}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{def:bellstates-1117}; \scr{ex:superdense-1117}}
+    Yes.
+    \begin{enumerate}
+        \item The order matters only if both gates are applied, so only for $ab = 11$. For the other
+              three inputs the state after Alice's gates is $\ket{\beta_{ab}}$ as before.
+        \item On the basis states,
+              \begin{align*}
+                  ZX\ket{0} & = Z\ket{1} = -\ket{1}, & XZ\ket{0} & = X\ket{0} = \ket{1},   \\
+                  ZX\ket{1} & = Z\ket{0} = \ket{0},  & XZ\ket{1} & = -X\ket{1} = -\ket{0}.
+              \end{align*}
+              So $ZX = -XZ$.
+        \item For $ab = 11$ the state after Alice's gates is
+              \[\left(ZX \otimes I\right)\ket{\phi^+} = -\left(XZ \otimes I\right)\ket{\phi^+}
+                  = -\ket{\beta_{11}} = \frac{1}{\sqrt{2}}\left(\ket{01} - \ket{10}\right).\]
+        \item Bob's CNOT gate maps this to
+              $\frac{1}{\sqrt{2}}\left(\ket{01} - \ket{11}\right)
+                  = \frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)\ket{1}$,
+              and $H$ maps $\frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)$ to $\ket{1}$. The final
+              state is $\ket{11}$, and Bob reads $11$.
+    \end{enumerate}
+    The two orders differ by the factor $-1$ on the whole state: in the scribe the final state for
+    $ab = 11$ is $-\ket{11}$, here it is $\ket{11}$. A measurement does not see this factor.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[Another shared pair]\label{pp:w13-pair}
+    By mistake the shared pair is $\frac{1}{\sqrt{2}}\left(\ket{01} + \ket{10}\right)$ and not
+    $\ket{\phi^+}$. Alice and Bob run the protocol unchanged. What does Bob read for each $ab$? How
+    does Bob repair the protocol?
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{def:bellstates-1117}; \scr{eq:bellcircuit-1117}}
+    \leavevmode
+    \begin{enumerate}
+        \item The pair is $\ket{\beta_{01}} = (X \otimes I)\ket{\phi^+}$.
+        \item After Alice's gates the state is $\left(X^b Z^a X \otimes I\right)\ket{\phi^+}$. By
+              \cref{pp:w13-order}, $ZX = -XZ$, so $Z^a X = (-1)^a X Z^a$. Since $X^2 = I$,
+              $X^b X = X^{b \oplus 1}$. So the state is
+              \[(-1)^a \left(X^{b \oplus 1} Z^a \otimes I\right)\ket{\phi^+}
+                  = (-1)^a \ket{\beta_{a,\,b \oplus 1}}.\]
+        \item Bob's gates map $\ket{\beta_{a,\,b \oplus 1}}$ to $\ket{a}\ket{b \oplus 1}$, up to a
+              sign. So Bob reads $a$ and $b \oplus 1$: the first bit is right and the second bit is
+              flipped, for every input.
+    \end{enumerate}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{clc}
+            \toprule
+            $ab$ & State after Alice's gates                             & Bob reads \\ \midrule
+            $00$ & $\frac{1}{\sqrt{2}}\left(\ket{01} + \ket{10}\right)$  & $01$      \\
+            $01$ & $\frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right)$  & $00$      \\
+            $10$ & $\frac{1}{\sqrt{2}}\left(\ket{01} - \ket{10}\right)$  & $11$      \\
+            $11$ & $\frac{1}{\sqrt{2}}\left(\ket{11} - \ket{00}\right)$  & $10$      \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    \emph{Repair.} Bob flips the second bit that he reads. Bob still learns both bits, because the
+    four states of the table are again the four Bell states, which are orthonormal.
+\end{wsolution}
+\end{exercisebox}
+
+\subsection{Measuring One Qubit and Teleportation}
+
+To measure some qubits of $\ket{\psi}$, write $\ket{\psi} = \sum_c \ket{\psi_c}$, where
+$\ket{\psi_c}$ collects the terms in which the measured qubits have the values $c$. The outcome is
+$c$ with probability $\norm{\ket{\psi_c}}^2$, and it leaves the state
+$\ket{\psi_c} / \norm{\ket{\psi_c}}$. In the teleportation of
+$\ket{\psi} = \alpha\ket{0} + \beta\ket{1}$ the three qubits are, before Alice's measurement, in the
+state
+\[\frac{1}{2}\sum_{c, d \in \set{0,1}} \ket{cd}\ket{\chi_{cd}},
+    \qquad
+    \ket{\chi_{cd}} = \alpha\ket{d} + (-1)^c \beta\ket{1 \oplus d}.\]
+Each outcome $cd$ has probability $\sfrac{1}{4}$. Bob applies $X$ if $d = 1$ and then $Z$ if
+$c = 1$.
+
+\begin{exercisebox}
+\begin{pproblem}[Measuring the second qubit]\label{pp:w13-partial}
+    Let $\ket{\psi} = \frac{1}{\sqrt{3}}\left(\ket{00} + \ket{01} + \ket{11}\right)$.
+    \begin{enumerate}[label=(\alph*)]
+        \item The second qubit is measured. Find the probability of each outcome and the state that
+              it leaves.
+        \item Then the first qubit is measured. Find the probability of each pair of outcomes, and
+              compare with one measurement of both qubits.
+        \item Is $\ket{\psi}$ entangled? Are the states after the first measurement entangled?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{def:partial-1117}; \scr{lem:partial-1117}; \scr{ex:bell-0915}}
+    (a) Collect the terms by the second qubit:
+    \[\ket{\psi} = \tfrac{1}{\sqrt{3}}\ket{0}\ket{0}
+        + \tfrac{1}{\sqrt{3}}\left(\ket{0} + \ket{1}\right)\ket{1}.\]
+    \begin{enumerate}
+        \item Outcome $0$: the part $\frac{1}{\sqrt{3}}\ket{00}$ has squared norm $\frac{1}{3}$. So
+              the probability is $\frac{1}{3}$, and the state after it is $\ket{00}$.
+        \item Outcome $1$: the part $\frac{1}{\sqrt{3}}\left(\ket{01} + \ket{11}\right)$ has squared
+              norm $\frac{1}{3} + \frac{1}{3} = \frac{2}{3}$. So the probability is $\frac{2}{3}$,
+              and the state after it is
+              $\sqrt{\frac{3}{2}} \cdot \frac{1}{\sqrt{3}}\left(\ket{01} + \ket{11}\right)
+                  = \frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)\ket{1}$.
+    \end{enumerate}
+
+    (b) After the outcome $0$ the first qubit gives $0$ with probability $1$. After the outcome $1$
+    it gives $0$ or $1$ with probability $\frac{1}{2}$ each. With the first qubit written first:
+    \begin{center}
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{ccccc}
+            \toprule
+            Outcomes    & $00$                             & $01$                                          & $10$ & $11$                                          \\ \midrule
+            Probability & $\frac{1}{3} \cdot 1 = \frac{1}{3}$ & $\frac{2}{3} \cdot \frac{1}{2} = \frac{1}{3}$ & $0$  & $\frac{2}{3} \cdot \frac{1}{2} = \frac{1}{3}$ \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    These are the squared amplitudes of $\ket{\psi}$, so the two measurements together act like one
+    measurement of both qubits.
+
+    (c) Suppose that
+    $\ket{\psi} = \left(x_0\ket{0} + x_1\ket{1}\right) \otimes \left(y_0\ket{0} + y_1\ket{1}\right)$.
+    The amplitude of $\ket{10}$ is $x_1 y_0 = 0$. The amplitudes of $\ket{11}$ and $\ket{00}$ are
+    $x_1 y_1 \neq 0$ and $x_0 y_0 \neq 0$, so $x_1 \neq 0$ and $y_0 \neq 0$, a contradiction. So
+    $\ket{\psi}$ is entangled. The states $\ket{00} = \ket{0} \otimes \ket{0}$ and
+    $\frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right) \otimes \ket{1}$ after the measurement are
+    product states: the measurement removes the entanglement.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[Teleporting $\frac{3}{5}\ket{0} + \frac{4}{5}\ket{1}$]\label{pp:w13-teleport}
+    Alice teleports $\ket{\psi} = \frac{3}{5}\ket{0} + \frac{4}{5}\ket{1}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute the state of the three qubits before Alice's measurement.
+        \item Alice measures $cd = 01$. What is the state of Bob's qubit, and which gates does he
+              apply? What does a measurement of his qubit give before and after these gates?
+        \item Answer the same questions for $cd = 10$.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:teleport-1117}; \scr{eq:teleport-1117}; \scr{exa:teleport-1117}}
+    (a) The qubits are Alice's data qubit, Alice's half of the pair and Bob's half.
+    \begin{enumerate}
+        \item Start:
+              $\ket{\psi} \otimes \ket{\phi^+}
+                  = \frac{1}{5\sqrt{2}}\left(3\ket{000} + 3\ket{011} + 4\ket{100} + 4\ket{111}\right)$.
+        \item The CNOT gate flips the second qubit in the terms whose first qubit is $1$:
+              \[\tfrac{1}{5\sqrt{2}}\left(3\ket{000} + 3\ket{011} + 4\ket{110} + 4\ket{101}\right).\]
+        \item $H$ replaces $\ket{0}$ by $\frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$ and $\ket{1}$ by
+              $\frac{1}{\sqrt{2}}(\ket{0} - \ket{1})$ on the first qubit:
+              \[\tfrac{1}{10}\left(3\ket{000} + 3\ket{100} + 3\ket{011} + 3\ket{111}
+                  + 4\ket{010} - 4\ket{110} + 4\ket{001} - 4\ket{101}\right).\]
+        \item Collect the terms by the first two qubits:
+              \[\tfrac{1}{10}\Big(\ket{00}\left(3\ket{0} + 4\ket{1}\right)
+                  + \ket{01}\left(4\ket{0} + 3\ket{1}\right)
+                  + \ket{10}\left(3\ket{0} - 4\ket{1}\right)
+                  + \ket{11}\left(-4\ket{0} + 3\ket{1}\right)\Big).\]
+    \end{enumerate}
+    Each bracket has norm $\sqrt{9 + 16} = 5$, so each outcome $cd$ has probability
+    $\left(\frac{5}{10}\right)^2 = \frac{1}{4}$.
+
+    (b) For $cd = 01$ Bob's qubit is in the state $\frac{4}{5}\ket{0} + \frac{3}{5}\ket{1}$. A
+    measurement now gives $0$ with probability $\frac{16}{25}$. Since $d = 1$ and $c = 0$, Bob
+    applies $X$ and no $Z$. This gives $\frac{3}{5}\ket{0} + \frac{4}{5}\ket{1} = \ket{\psi}$, and a
+    measurement gives $0$ with probability $\frac{9}{25}$.
+
+    (c) For $cd = 10$ Bob's qubit is in the state $\frac{3}{5}\ket{0} - \frac{4}{5}\ket{1}$. Since
+    $d = 0$ and $c = 1$, Bob applies $Z$ and no $X$, which gives $\ket{\psi}$. A measurement gives
+    $0$ with probability $\frac{9}{25}$ before and after the gate: the $Z$ gate changes only a sign.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[Bob forgets the $Z$ gate]\label{pp:w13-noz}
+    In teleportation Bob applies $X$ if $d = 1$, but he never applies $Z$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Which state does Bob hold at the end, for each outcome $cd$?
+        \item For which states $\ket{\psi}$ does Bob still always hold $\ket{\psi}$, up to a factor
+              on the whole state?
+        \item Alice teleports $\ket{\psi} = \frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)$. At
+              the end Bob applies $H$ to his qubit and measures it. Find the probability of the
+              outcome $0$ with the full protocol and without the $Z$ gate.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:teleport-1117}; \scr{eq:hadamard-0924}}
+    (a) After Alice's measurement Bob holds
+    $\ket{\chi_{cd}} = \alpha\ket{d} + (-1)^c\beta\ket{1 \oplus d}$, and $X^d$ maps it to
+    $\alpha\ket{0} + (-1)^c\beta\ket{1}$. For $c = 0$ this is $\ket{\psi}$. For $c = 1$ it is
+    $Z\ket{\psi} = \alpha\ket{0} - \beta\ket{1}$. Each case has probability $\frac{1}{2}$.
+
+    (b) We need $\alpha\ket{0} - \beta\ket{1} = \gamma\left(\alpha\ket{0} + \beta\ket{1}\right)$
+    for a number $\gamma$, so $\alpha = \gamma\alpha$ and $-\beta = \gamma\beta$. If
+    $\alpha \neq 0$, then $\gamma = 1$ and $\beta = 0$. If $\alpha = 0$, then $\gamma = -1$ works.
+    So only the states $\ket{0}$ and $\ket{1}$, times a number of absolute value $1$, arrive
+    without the $Z$ gate.
+
+    (c) Here $\ket{\psi} = H\ket{0}$.
+    \begin{enumerate}
+        \item \emph{Full protocol.} Bob holds $\ket{\psi}$, and $H\ket{\psi} = HH\ket{0} = \ket{0}$.
+              The outcome is $0$ with probability $1$.
+        \item \emph{Without $Z$.} For $c = 0$ Bob holds $\ket{\psi}$ and gets $0$. For $c = 1$ he
+              holds $\frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right) = H\ket{1}$, so $H$ gives
+              $\ket{1}$ and he gets $1$. The outcome is $0$ with probability $\frac{1}{2}$.
+    \end{enumerate}
+    A measurement of Bob's qubit without the Hadamard gate gives $0$ with probability
+    $\abs{\alpha}^2$ in both cases, so it does not show the missing gate. The $Z$ gate corrects the
+    sign between the two amplitudes, and the Hadamard gate makes the sign visible.
+\end{wsolution}
+\end{exercisebox}
+
+\subsection{Nonlocal Games}
+
+A deterministic strategy fixes one answer for every question of every player, and the best
+classical winning probability is reached by a deterministic strategy. In the GHZ game the questions
+$rst$ are uniform in $\set{000, 011, 101, 110}$, and the players win if
+$a \oplus b \oplus c = r \vee s \vee t$. In the quantum strategy they share
+$\frac{1}{2}\left(\ket{000} - \ket{011} - \ket{101} - \ket{110}\right)$, and each player applies
+$H$ if the question is $1$, measures and answers with the outcome. In the CHSH game $r$ and $s$ are
+independent uniform bits, and the players win if $a \oplus b = r \wedge s$.
+
+\begin{exercisebox}
+\begin{pproblem}[Deterministic strategies for the GHZ game]\label{pp:w13-ghz-det}
+    \leavevmode
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the winning probability of the strategies (i) $a = r$, $b = s$, $c = t$;
+              (ii) $a = r$, $b = s$, $c = 1 \oplus t$; (iii) $a = r$, $b = s$, $c = 1$.
+        \item Show that every deterministic strategy wins on exactly one or exactly three of the
+              four question strings.
+        \item The referee now sends $000$ with probability $\frac{1}{2}$ and each of $011$, $101$,
+              $110$ with probability $\frac{1}{6}$. What is the best classical winning probability?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{def:ghz-1119}; \scr{ex:ghz-classical-1119}; \scr{lem:deterministic-1119}}
+    (a) The parity $a \oplus b \oplus c$ of the answers is $r \oplus s \oplus t$ for (i),
+    $r \oplus s \oplus t \oplus 1$ for (ii) and $r \oplus s \oplus 1$ for (iii).
+    \begin{center}
+        \begin{tabular}{ccccc}
+            \toprule
+            $rst$ & Needed parity & (i)       & (ii)      & (iii)     \\ \midrule
+            $000$ & $0$           & $0$, win  & $1$, lose & $1$, lose \\
+            $011$ & $1$           & $0$, lose & $1$, win  & $0$, lose \\
+            $101$ & $1$           & $0$, lose & $1$, win  & $0$, lose \\
+            $110$ & $1$           & $0$, lose & $1$, win  & $1$, win  \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    So (i) wins with probability $\frac{1}{4}$, (ii) with $\frac{3}{4}$ and (iii) with
+    $\frac{1}{4}$.
+
+    (b) Let $e_{rst} = a_r \oplus b_s \oplus c_t$ be the parity of the answers to $rst$. Each of the
+    six bits $a_0, a_1, b_0, b_1, c_0, c_1$ appears in two of the four parities, so
+    \[e_{000} \oplus e_{011} \oplus e_{101} \oplus e_{110} = 0.\]
+    The needed parities $0, 1, 1, 1$ have XOR $1$. So the number of question strings on which
+    $e_{rst}$ differs from the needed parity is odd: it is $1$ or $3$. So the strategy wins on $3$
+    strings or on $1$ string.
+
+    (c) By (b) every deterministic strategy loses on at least one string, and every string has
+    probability at least $\frac{1}{6}$. So it wins with probability at most $\frac{5}{6}$. The
+    strategy $a = 0$, $b = 0$, $c = t$ has parity $t$: it wins on $000$, $011$ and $101$ and loses
+    on $110$, so it wins with probability $\frac{1}{2} + \frac{1}{6} + \frac{1}{6} = \frac{5}{6}$.
+    Random bits do not help, so the best classical winning probability is $\frac{5}{6}$. The
+    quantum strategy wins on every string, so it still wins with probability $1$.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[The GHZ game with another shared state]\label{pp:w13-ghz-state}
+    The players use the quantum strategy of the lecture, but they share
+    $\frac{1}{\sqrt{2}}\left(\ket{000} + \ket{111}\right)$. Find the winning probability for the
+    questions $000$ and for the questions $011$.
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:ghz-quantum-1119}; \scr{eq:hadamard-0924}}
+    \leavevmode
+    \begin{enumerate}
+        \item \emph{Questions $000$.} No gate is applied. The answers are $000$ or $111$, each with
+              probability $\frac{1}{2}$. The parity must be $0$, so $000$ wins and $111$ loses. The
+              winning probability is $\frac{1}{2}$.
+        \item \emph{Questions $011$.} Bob and Charlie apply $H$. With
+              $H\ket{0} = \frac{1}{\sqrt{2}}\left(\ket{0} + \ket{1}\right)$ and
+              $H\ket{1} = \frac{1}{\sqrt{2}}\left(\ket{0} - \ket{1}\right)$ the state becomes
+              \[\tfrac{1}{2\sqrt{2}}\Big(\ket{0}\left(\ket{00} + \ket{01} + \ket{10} + \ket{11}\right)
+                  + \ket{1}\left(\ket{00} - \ket{01} - \ket{10} + \ket{11}\right)\Big).\]
+        \item All eight answers $abc$ have probability $\abs{\frac{1}{2\sqrt{2}}}^2 = \frac{1}{8}$.
+              The parity must be $1$, which holds for $001$, $010$, $100$ and $111$. The winning
+              probability is $\frac{4}{8} = \frac{1}{2}$.
+    \end{enumerate}
+    The state and the strategy do not change when the players are exchanged, so the questions $101$
+    and $110$ also give $\frac{1}{2}$. The players win with probability $\frac{1}{2}$, less than the
+    $\frac{3}{4}$ of the classical strategy ``always answer $1$''. The shared state must fit the
+    measurements: for every question string the state of the lecture has only terms of the right
+    parity before the measurements, and this state does not.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[The OR game]\label{pp:w13-or}
+    Alice and Bob receive independent uniform bits $r$ and $s$ and answer with bits $a$ and $b$.
+    They win if $a \oplus b = r \vee s$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Which answers win for each question pair?
+        \item Find the winning probability of the strategies $a = r$, $b = s$ and $a = 1$, $b = 0$.
+        \item Show that no classical strategy wins with probability more than $\frac{3}{4}$.
+        \item With a shared uniform bit $\lambda$ the players answer $a = 1 \oplus \lambda$ and
+              $b = \lambda$. What is the winning probability?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{def:nonlocal-1119}; \scr{lem:deterministic-1119}; \scr{ex:ghz-classical-1119}}
+    (a) $r \vee s = 0$ only for $rs = 00$. So the players need $a = b$ for $00$ and $a \neq b$ for
+    $01$, $10$ and $11$.
+
+    (b) For $a = r$, $b = s$ we have $a \oplus b = r \oplus s$, which is $0, 1, 1, 0$ for
+    $rs = 00, 01, 10, 11$. The needed values are $0, 1, 1, 1$, so the strategy loses only on $11$
+    and wins with probability $\frac{3}{4}$. For $a = 1$, $b = 0$ we have $a \oplus b = 1$ always,
+    so the strategy loses only on $00$ and wins with probability $\frac{3}{4}$.
+
+    (c) A deterministic strategy with the answers $a_r$ and $b_s$ wins on all four pairs if
+    \begin{align*}
+        a_0 \oplus b_0 & = 0, & a_0 \oplus b_1 & = 1, & a_1 \oplus b_0 & = 1, & a_1 \oplus b_1 & = 1.
+    \end{align*}
+    Each of the four bits appears in two equations, so the XOR of the left-hand sides is $0$. The
+    XOR of the right-hand sides is $1$. So the four equations cannot all hold: every deterministic
+    strategy loses on at least one pair and wins with probability at most $\frac{3}{4}$. Every
+    randomized strategy is at most as good as some deterministic strategy, so the bound holds for
+    all classical strategies. This is the argument of the GHZ game with two players.
+
+    (d) For $\lambda = 0$ it is the strategy $a = 1$, $b = 0$, and for $\lambda = 1$ it is
+    $a = 0$, $b = 1$. In both cases $a \oplus b = 1$, so the players lose only on $00$. The winning
+    probability is $\frac{3}{4}$. Each single answer is now a uniform bit, but the shared bit does
+    not raise the winning probability.
+\end{wsolution}
+\end{exercisebox}

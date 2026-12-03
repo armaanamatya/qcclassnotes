@@ -147,8 +147,8 @@ sum-of-signs lemma `Σ_y (−1)^(x·y)`; the weak law from Chebyshev.
 ## 4. Holes to close before an open-scribes exam
 
 1. **Sep 22 has no scribe and no photos** (`main.tex` line 81). If superdense coding or
-   teleportation was taught that day, it is examinable and you have nothing to open. Get notes from
-   a classmate; until then Watrous lectures 3 and 4 (p1–3) are the stand-in.
+   teleportation was taught that day, it is examinable and you have nothing to open. Watrous
+   lectures 3 and 4 (p1–3) are the stand-in.
 2. **Chernoff has no proof in the scribe** (`thm:chernoff-0901`). Read Chernoff deck slides 3–7
    once so you can adapt it.
 3. **Max-load exercise.** The scribe proves the lower tail (`lem:maxload-lower-0901`, 24 n log n

@@ -1,0 +1,728 @@
+% In this lecture, we search for a marked vertex of a regular graph with a random walk. The number of
+% steps the walk needs to mix is given by the \emph{spectral gap} of its transition matrix. A
+% \emph{quantum walk} takes the square root of both factors of the cost, and on the
+% \emph{Johnson graph} it solves element distinctness with $\bigO{n^{2/3}}$ queries.
+
+\section{Searching with a Random Walk}\label{sec:search-1029}
+
+Let $G = (V, E)$ be a graph with $n$ vertices that is \emph{$d$-regular} (every vertex has exactly $d$
+neighbours), connected and not bipartite. A set $M \subseteq V$ of $m \geq 1$ vertices is
+\emph{marked}, and
+\[\eps = \frac{m}{n}\]
+is the fraction of marked vertices. We want to find a marked vertex.
+
+A uniformly random vertex is marked with probability $\eps$. So if we could sample uniformly random
+vertices, the number of samples up to the first marked one would be a geometric random variable with
+expectation $\sfrac{1}{\eps}$ (\cref{thm:geometric-0827}). Often the graph is given only
+\emph{implicitly}: we can list the neighbours of a vertex, but we do not have the whole graph, so we
+cannot sample a vertex directly. Then we produce the samples with a random walk (\emph{Markov chain
+Monte Carlo}, \cref{fig:search-1029}): we walk until the position is close to uniformly distributed
+and take it as a sample. The number of steps this takes is the \emph{mixing time} (\cref{sec:mixing-1029}), and the time to
+find a marked vertex is about
+\[\frac{1}{\eps} \times \text{mixing time}.\]
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[every node/.style={font=\small},
+            vtx/.style={circle, draw, fill=white, inner sep=0pt, minimum size=4.5mm},
+            mrk/.style={circle, draw, fill=gray!60, inner sep=0pt, minimum size=4.5mm}]
+        \foreach \k in {0,...,7} {\coordinate (c\k) at ({90-45*\k}:2);}
+        % the cycle and four chords: every vertex has degree 3
+        \draw (c0) -- (c1) -- (c2) -- (c3) -- (c4) -- (c5) -- (c6) -- (c7) -- cycle;
+        \draw (c0) -- (c2) (c4) -- (c6) (c1) -- (c5) (c3) -- (c7);
+        \foreach \k in {0,1,2,4,5,7} {\node[vtx] (v\k) at (c\k) {};}
+        \foreach \k in {3,6} {\node[mrk] (v\k) at (c\k) {};}
+        % a walk of three steps
+        \draw[->, very thick] (v2) -- (v0) node[pos=0.3, below left=-1pt] {$1$};
+        \draw[->, very thick] (v0) -- (v7) node[midway, above] {$2$};
+        \draw[->, very thick] (v7) -- (v6) node[midway, left] {$3$};
+        \node[right] at (2.3,0) {start};
+        % legend
+        \node[mrk] at (4.6,0.9) {};
+        \node[right] at (4.9,0.9) {marked vertex};
+        \node[vtx] at (4.6,0.2) {};
+        \node[right] at (4.9,0.2) {vertex that is not marked};
+        \draw[->, very thick] (4.35,-0.5) -- (4.85,-0.5);
+        \node[right] at (4.9,-0.5) {step of the walk};
+    \end{tikzpicture}
+    \caption{A $3$-regular graph with $n = 8$ vertices and $m = 2$ marked vertices, so
+        $\eps = \sfrac{1}{4}$. The walk finds a marked vertex after three steps.}
+    \label{fig:search-1029}
+\end{figure}
+
+\subsection{The Transition Matrix and Its Eigenvalues}
+
+In every step the walk moves to a uniformly random neighbour. Its transition matrix
+(\cref{def:walk-0910}) is
+\[P = \frac{1}{d} A, \qquad
+    P_{xy} = \begin{cases} \sfrac{1}{d} & \text{if } x \sim y, \\ 0 & \text{otherwise,} \end{cases}\]
+where $A$ is the adjacency matrix of $G$. Since $A$ is symmetric, $P$ is a real symmetric matrix. In
+\cref{lem:evolution-0910} a distribution is a row vector and one step is $p_{t+1} = p_t P$. Because
+$P^T = P$, we can write a distribution as a column vector $v$ with entries $v(x)$, and one step of the
+walk is $v \mapsto Pv$. For every column vector $z$,
+\begin{equation}\label{eq:average-1029}
+    (Pz)(x) = \sum_{y \in V} P_{xy}\, z(y) = \frac{1}{d} \sum_{y \sim x} z(y),
+\end{equation}
+the average of $z$ over the $d$ neighbours of $x$.
+
+We use the spectral theorem for real symmetric matrices without proof: $P$ has real eigenvalues
+\[\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_n\]
+and real eigenvectors $v_1, v_2, \dots, v_n$ with $P v_i = \lambda_i v_i$ that are orthonormal:
+$v_i^T v_i = 1$, and $v_i^T v_j = 0$ for $i \neq j$.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:eigen-1029}
+    Show that
+    \begin{enumerate}
+        \item $\abs{\lambda_i} \leq 1$ for all $i$,
+        \item $\lambda_1 = 1$, with the eigenvector $v_1 = \frac{1}{\sqrt{n}} (1, 1, \dots, 1)^T$,
+        \item $\lambda_2 < 1$, because $G$ is connected,
+        \item $\lambda_n > -1$, because $G$ is not bipartite.
+    \end{enumerate}
+    So $\lambda_2, \dots, \lambda_n \in (-1, 1)$.
+\end{exercise}
+\tcblower
+\begin{proof}
+    Let $\mathbf{1}$ be the column vector with all entries $1$. Let $\lambda$ be a real number and
+    $z \neq 0$ a real column vector with $Pz = \lambda z$, and let $K = \max_{x} \abs{z(x)} > 0$.
+
+    \emph{Part 1.} Choose a vertex $x$ with $\abs{z(x)} = K$. By \cref{eq:average-1029} and the
+    triangle inequality,
+    \[\abs{\lambda} K = \abs{\lambda z(x)} = \abs{(Pz)(x)}
+        \leq \frac{1}{d} \sum_{y \sim x} \abs{z(y)} \leq K,\]
+    so $\abs{\lambda} \leq 1$. This holds for every eigenvalue of $P$.
+
+    \emph{Part 2.} By \cref{eq:average-1029}, $(P\mathbf{1})(x) = \frac{1}{d} \cdot d = 1$ for every
+    vertex $x$. So $P\mathbf{1} = \mathbf{1}$, and $1$ is an eigenvalue. By part 1 no eigenvalue is
+    larger, so $\lambda_1 = 1$.
+
+    \emph{Part 3.} Let $Pz = z$, let $L = \max_x z(x)$ and $T = \set{x \suchthat z(x) = L}$. For
+    $x \in T$, the number $L = z(x) = (Pz)(x)$ is the average of the numbers $z(y) \leq L$ over the
+    neighbours $y$ of $x$. If one of them were smaller than $L$, the average would be smaller than
+    $L$. So all neighbours of $x$ are in $T$. Since $G$ is connected, every vertex is reached from
+    $T$ along a path, so $T = V$ and $z = L\mathbf{1}$: every eigenvector with eigenvalue $1$ is a
+    multiple of $\mathbf{1}$. The eigenvector $v_1$ has eigenvalue $\lambda_1 = 1$ and norm $1$, and
+    $\norm{\mathbf{1}} = \sqrt{n}$, so $v_1 = \pm\frac{1}{\sqrt{n}}\mathbf{1}$. With $v_1$ also $-v_1$
+    is an eigenvector, so we can take $v_1 = \frac{1}{\sqrt{n}}\mathbf{1}$, as claimed in part 2.
+
+    Suppose $\lambda_2 = 1$. Then $v_2 = c\mathbf{1}$ for some $c \neq 0$, and
+    $v_1^T v_2 = \frac{c}{\sqrt{n}}\, \mathbf{1}^T \mathbf{1} = c\sqrt{n} \neq 0$, which contradicts
+    $v_1^T v_2 = 0$. So $\lambda_2 \neq 1$, and $\lambda_2 \leq \lambda_1 = 1$ gives $\lambda_2 < 1$.
+
+    \emph{Part 4.} Suppose $Pz = -z$. Let $T_+ = \set{x \suchthat z(x) = K}$ and
+    $T_- = \set{x \suchthat z(x) = -K}$. These sets are disjoint because $K > 0$, and one of them is
+    not empty. For $x \in T_+$, the average of $z(y)$ over the neighbours $y$ of $x$ is
+    $(Pz)(x) = -z(x) = -K$, and every $z(y) \geq -K$, so all neighbours of $x$ are in $T_-$. In the
+    same way, all neighbours of a vertex of $T_-$ are in $T_+$. So $T_+ \cup T_-$ contains all
+    neighbours of its vertices, and since $G$ is connected, $T_+ \cup T_- = V$. Then every edge joins
+    $T_+$ and $T_-$, so $G$ is bipartite. But $G$ is not bipartite. So $-1$ is not an eigenvalue, and
+    with part 1 we get $\lambda_n > -1$.
+
+    For $2 \leq i \leq n$ this gives $-1 < \lambda_n \leq \lambda_i \leq \lambda_2 < 1$.
+\end{proof}
+\end{exercisebox}
+
+The converses also hold. If $G$ is not connected, the vectors that are $1$ on one component and $0$
+elsewhere are eigenvectors with eigenvalue $1$, so $\lambda_2 = 1$. If $G$ is bipartite, the vector
+that is $1$ on one side and $-1$ on the other has eigenvalue $-1$, so $\lambda_n = -1$.
+
+\section{Mixing Time and the Spectral Gap}\label{sec:mixing-1029}
+
+Let $v$ be the start distribution, a column vector with entries $v(x) \geq 0$ and $\sum_x v(x) = 1$,
+and let
+\[u = \left(\tfrac{1}{n}, \tfrac{1}{n}, \dots, \tfrac{1}{n}\right)^T = \tfrac{1}{n} \mathbf{1}\]
+be the uniform distribution. It is stationary, $Pu = u$ (\cref{def:stationary-0910}). The
+distribution after $t$ steps is $P^t v$.
+
+The orthonormal eigenvectors $v_1, \dots, v_n$ form a basis of $\mathbb{R}^n$, so
+\[v = \sum_{i=1}^{n} \alpha_i v_i = \alpha_1 v_1 + \dots + \alpha_n v_n, \qquad \alpha_i = v_i^T v,\]
+where the formula for $\alpha_i$ follows by multiplying the sum from the left by $v_i^T$. By
+\cref{ex:eigen-1029}, $v_1 = \frac{1}{\sqrt{n}} \mathbf{1}$, so
+\[\alpha_1 = v_1^T v = \frac{1}{\sqrt{n}} \sum_{x} v(x) = \frac{1}{\sqrt{n}},
+    \qquad \alpha_1 v_1 = \frac{1}{n} \mathbf{1} = u,\]
+whatever the start distribution is. Since $P^t v_i = \lambda_i^t v_i$,
+\begin{equation}\label{eq:ptv-1029}
+    P^t v = \sum_{i=1}^{n} \alpha_i \lambda_i^t v_i = u + \sum_{i=2}^{n} \alpha_i \lambda_i^t v_i.
+\end{equation}
+By \cref{ex:eigen-1029}, $\abs{\lambda_i} < 1$ for $i \geq 2$, so the sum tends to $0$ and
+$P^t v \to u$ as $t \to \infty$. This proves \cref{thm:convergence-0910} for $d$-regular graphs. How
+fast the walk converges depends on the largest $\abs{\lambda_i}$ with $i \geq 2$.
+
+\begin{definition}[Spectral Gap]\label{def:gap-1029}
+    The \textbf{spectral gap} of the walk is
+    \[\delta = 1 - \max_{2 \leq i \leq n} \abs{\lambda_i}
+        = 1 - \max\left(\abs{\lambda_2}, \abs{\lambda_n}\right).\]
+\end{definition}
+
+The two maxima agree because $\lambda_n \leq \lambda_i \leq \lambda_2$ for $i \geq 2$. By
+\cref{ex:eigen-1029}, $0 < \delta \leq 1$, and $\abs{\lambda_i} \leq 1 - \delta$ for all $i \geq 2$.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:mixing-1029}\label{lem:mixing-1029}
+    Show that for every start distribution $v$ and every $t \geq 0$,
+    \[\norm{P^t v - u}^2 = \sum_{i=2}^{n} \alpha_i^2 \abs{\lambda_i}^{2t}
+        \leq (1 - \delta)^{2t} \norm{v}^2 \leq (1 - \delta)^{2t} \leq e^{-2\delta t},\]
+    and so $\norm{P^t v - u} \leq (1 - \delta)^t \leq e^{-\delta t}$.
+\end{exercise}
+\tcblower
+\begin{proof}
+    \leavevmode
+    \begin{enumerate}
+        \item By \cref{eq:ptv-1029}, $P^t v - u = \sum_{i=2}^{n} \alpha_i \lambda_i^t v_i$.
+        \item For real numbers $c_1, \dots, c_n$, orthonormality gives
+              $\norm{\sum_i c_i v_i}^2 = \sum_{i,j} c_i c_j\, v_i^T v_j = \sum_i c_i^2$. With
+              $c_1 = 0$ and $c_i = \alpha_i \lambda_i^t$ for $i \geq 2$ this is the equality.
+        \item Since $\abs{\lambda_i} \leq 1 - \delta$ for $i \geq 2$,
+              \[\sum_{i=2}^{n} \alpha_i^2 \abs{\lambda_i}^{2t}
+                  \leq (1 - \delta)^{2t} \sum_{i=2}^{n} \alpha_i^2
+                  \leq (1 - \delta)^{2t} \sum_{i=1}^{n} \alpha_i^2 = (1 - \delta)^{2t} \norm{v}^2,\]
+              where the last step is item 2 for $v = \sum_i \alpha_i v_i$.
+        \item The entries of $v$ are between $0$ and $1$, so
+              $\norm{v}^2 = \sum_x v(x)^2 \leq \sum_x v(x) = 1$.
+        \item Using $1 - x \leq e^{-x}$ with $x = \delta$, we get $0 \leq 1 - \delta \leq e^{-\delta}$
+              and $(1 - \delta)^{2t} \leq e^{-2\delta t}$.
+    \end{enumerate}
+    Taking square roots gives $\norm{P^t v - u} \leq (1 - \delta)^t \leq e^{-\delta t}$.
+\end{proof}
+\end{exercisebox}
+
+\begin{corollary}[Number of Steps to Mix]\label{cor:mixtime-1029}
+    Let $0 < \eta < 1$ and let $v$ be a start distribution.
+    \begin{enumerate}
+        \item If $t \geq \frac{1}{\delta} \ln \frac{1}{\eta}$, then $\norm{P^t v - u} \leq \eta$.
+        \item If $t \geq \frac{1}{2\delta} \ln \frac{1}{\eta}$, then $\norm{P^t v - u}^2 \leq \eta$.
+    \end{enumerate}
+\end{corollary}
+
+\begin{proof}
+    By \cref{lem:mixing-1029}, in the first case
+    $\norm{P^t v - u} \leq e^{-\delta t} \leq e^{-\ln(1/\eta)} = \eta$, and in the second case
+    $\norm{P^t v - u}^2 \leq e^{-2\delta t} \leq e^{-\ln(1/\eta)} = \eta$.
+\end{proof}
+
+So $\bigO{\sfrac{1}{\delta}}$ steps bring the distance of \cref{lem:mixing-1029} below a constant.
+We take $\sfrac{1}{\delta}$ as the mixing time of the walk: it is the number of steps this bound
+needs, not a proof that fewer steps do not suffice. If the graph is bipartite, the \emph{lazy walk} with the matrix
+$\frac{1}{2}(I + P)$ stays put with probability $\sfrac{1}{2}$ in each step. Its eigenvalues
+$\frac{1}{2}(1 + \lambda_i)$ lie in $[0, 1]$, so only $\lambda_2 < 1$ is needed, and its gap is
+$\frac{1}{2}(1 - \lambda_2)$.
+
+\begin{example}[The Complete Graph]\label{exa:complete-1029}
+    Let $G = K_n$ with $n \geq 3$, so $d = n - 1$.
+    \begin{enumerate}
+        \item $P = \frac{1}{n-1} (J - I)$, where $J$ is the $n \times n$ matrix with all entries $1$.
+        \item $J \mathbf{1} = n \mathbf{1}$, so $P \mathbf{1} = \frac{n - 1}{n - 1} \mathbf{1}
+                  = \mathbf{1}$. This is the eigenvalue $1$.
+        \item If the entries of $z$ sum to $0$, then $Jz = 0$ and $Pz = -\frac{1}{n-1} z$. These
+              vectors form a subspace of dimension $n - 1$, so
+              $\lambda_2 = \dots = \lambda_n = -\frac{1}{n-1}$.
+        \item $\delta = 1 - \frac{1}{n-1} = \frac{n-2}{n-1}$, which is close to $1$.
+    \end{enumerate}
+    By \cref{lem:mixing-1029}, one step brings the distance to at most $1 - \delta = \frac{1}{n-1}$:
+    after one step from $x$ the walker is uniform on the other $n - 1$ vertices.
+\end{example}
+
+\begin{example}[The Odd Cycle]\label{exa:cycle-1029}
+    Let $G = C_n$ be the cycle on the vertices $0, 1, \dots, n-1$ with $n$ odd, so that $G$ is not
+    bipartite, and $d = 2$.
+    \begin{enumerate}
+        \item By \cref{eq:average-1029}, $(Pz)(j) = \frac{1}{2} \left(z(j-1) + z(j+1)\right)$, with
+              the indices taken modulo $n$.
+        \item For $k = 0, 1, \dots, n-1$ let $z_k(j) = \cos\left(\sfrac{2\pi jk}{n}\right)$. By
+              $\cos(a - b) + \cos(a + b) = 2 \cos a \cos b$ with $a = \sfrac{2\pi jk}{n}$ and
+              $b = \sfrac{2\pi k}{n}$,
+              \[(Pz_k)(j) = \cos\left(\tfrac{2\pi k}{n}\right) z_k(j).\]
+              So $\cos\left(\sfrac{2\pi k}{n}\right)$ is an eigenvalue for every $k$. These are all
+              the eigenvalues (we do not prove this).
+        \item $k = 0$ gives $\lambda_1 = 1$. Among the other values of $k$, the largest absolute
+              value belongs to $k = \sfrac{(n \pm 1)}{2}$, where
+              $\sfrac{2\pi k}{n} = \pi \pm \sfrac{\pi}{n}$ and the eigenvalue is
+              $-\cos\left(\sfrac{\pi}{n}\right)$.
+        \item $\delta = 1 - \cos\left(\sfrac{\pi}{n}\right) \approx \frac{\pi^2}{2n^2}$, since
+              $\cos y \approx 1 - \sfrac{y^2}{2}$ for small $y$.
+    \end{enumerate}
+    So for the cycle the bound needs of order $n^2$ steps. This fits the walk on the line, which
+    needs $k^2$ steps to reach distance $k$ (\cref{lem:hitting-1027}).
+\end{example}
+
+\Cref{fig:mixing-1029} shows both walks for $n = 9$, and the table lists the gaps of the graphs of
+this lecture.
+\begin{center}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{llll}
+        \toprule
+        Graph                   & Degree $d$ & Spectral gap $\delta$          & Steps to mix \\
+        \midrule
+        complete graph $K_n$    & $n - 1$    & $\frac{n-2}{n-1} \approx 1$    & $\bigO{1}$   \\
+        odd cycle $C_n$         & $2$
+                                & $1 - \cos\left(\sfrac{\pi}{n}\right) \approx \frac{\pi^2}{2n^2}$
+                                & about $n^2$                                                \\
+        Johnson graph $J(n, r)$ (\cref{def:johnson-1029})
+                                & $r(n-r)$
+                                & $\frac{n}{r(n-r)} \approx \frac{1}{r}$ for $2 \leq r \ll n$
+                                & about $r$                                                  \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[width=10.5cm, height=5.4cm, ymode=log, xmin=0, xmax=40, ymin=1e-4, ymax=2,
+                xlabel={number of steps $t$}, ylabel={$\norm{P^t v - u}$},
+                tick label style={font=\small}, label style={font=\small},
+                legend style={font=\small, at={(0.97,0.06)}, anchor=south east, draw=none, fill=none},
+                legend cell align=left]
+            \addplot[thick, mark=*, mark size=1.1pt] coordinates {
+                    (0,0.943) (1,0.624) (2,0.514) (3,0.449) (4,0.403) (5,0.367) (6,0.338) (8,0.292)
+                    (10,0.255) (12,0.224) (14,0.198) (16,0.174) (18,0.154) (20,0.136) (22,0.12)
+                    (24,0.106) (26,0.0935) (28,0.0826) (30,0.0729) (32,0.0644) (34,0.0569)
+                    (36,0.0502) (38,0.0443) (40,0.0392)
+                };
+            \addlegendentry{cycle $C_9$}
+            \addplot[dashed] coordinates {
+                    (0,1) (4,0.78) (8,0.608) (12,0.474) (16,0.37) (20,0.288) (24,0.225) (28,0.175)
+                    (32,0.137) (36,0.107) (40,0.0831)
+                };
+            \addlegendentry{the bound $(1 - \delta)^t$ for $C_9$}
+            \addplot[thick, mark=square*, mark size=1.3pt] coordinates {
+                    (0,0.943) (1,0.118) (2,0.0147) (3,0.00184) (4,0.00023)
+                };
+            \addlegendentry{complete graph $K_9$}
+        \end{axis}
+    \end{tikzpicture}
+    \caption{The distance to the uniform distribution for the walks on $C_9$
+        ($\delta = 1 - \cos(\sfrac{\pi}{9}) \approx 0.06$) and on $K_9$ ($\delta = \sfrac{7}{8}$),
+        both started at one vertex. The vertical axis is logarithmic.}
+    \label{fig:mixing-1029}
+\end{figure}
+
+\section{The Cost of the Search}\label{sec:cost-1029}
+
+We charge three costs:
+\begin{itemize}
+    \item the \emph{setup cost} $S$: get a uniformly random start vertex and the data stored
+          with it,
+    \item the \emph{update cost} $U$: make one step of the walk,
+    \item the \emph{check cost} $C$: test whether the current vertex is marked.
+\end{itemize}
+The search (\cref{alg:search-1029}) checks the current vertex and, if it is not marked, walks
+$\ceil{\sfrac{1}{\delta}}$ steps to get a new sample.
+
+\begin{algorithm}[ht]
+    \caption{Search by a random walk}
+    \label{alg:search-1029}
+    \begin{algorithmic}[1]
+        \State $x \gets$ the start vertex \Comment{cost $S$}
+        \Loop
+        \If{$x$ is marked} \Comment{cost $C$}
+        \State \Return $x$
+        \EndIf
+        \State walk $\ceil{\sfrac{1}{\delta}}$ steps from $x$; let $x$ be the vertex reached
+        \Comment{cost $\ceil{\sfrac{1}{\delta}}\, U$}
+        \EndLoop
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Cost of the Classical Search]\label{thm:classical-cost-1029}
+    Suppose that the start vertex of \cref{alg:search-1029} and the vertices reached by its walks
+    are independent and uniformly random. Then its expected cost is at most
+    \[S + \frac{1}{\eps} \left(C + \ceil{\frac{1}{\delta}} U\right)
+        \leq S + \frac{1}{\eps} \left(C + \frac{2}{\delta}\, U\right).\]
+\end{theorem}
+
+\begin{proof}
+    Each check finds a marked vertex with probability $\eps$, independently of the other checks. So
+    the number $N$ of checks is a geometric random variable, and $\expectation{N} = \sfrac{1}{\eps}$
+    by \cref{thm:geometric-0827}. The algorithm makes $N$ checks and $N - 1$ walks, so its cost is
+    \[S + NC + (N - 1) \ceil{\tfrac{1}{\delta}} U
+        \leq S + N \left(C + \ceil{\tfrac{1}{\delta}} U\right).\]
+    Taking expectations gives the first bound (\cref{thm:linearity-0827}). Since $\delta \leq 1$, we
+    have $\ceil{\sfrac{1}{\delta}} \leq \sfrac{1}{\delta} + 1 \leq \sfrac{2}{\delta}$, which gives
+    the second.
+\end{proof}
+
+Without the assumption, a walk from any vertex mixes. Let $m = \abs{M}$ and let $p$ be the
+distribution of the vertex after the walk. By the Cauchy--Schwarz inequality,
+\[\abs{\prob{\text{marked}} - \eps} = \abs{\sum_{x \in M} \left(p_x - u_x\right)}
+    \leq \sqrt{m}\, \norm{p - u}.\]
+By \cref{cor:mixtime-1029} a walk of $\ceil{\frac{1}{\delta}\ln\frac{2\sqrt{m}}{\eps}}$ steps gives
+$\norm{p - u} \leq \sfrac{\eps}{(2\sqrt{m})}$, whatever the start of the walk was. Then every check
+finds a marked vertex with probability at least $\sfrac{\eps}{2}$, and the proof of
+\cref{thm:classical-cost-1029} gives at most $\sfrac{2}{\eps}$ checks in expectation. Since
+$\eps \geq \sfrac{1}{n}$ and $m \leq n$, the walks are longer than in the theorem by a factor of
+order $\log n$ at most. The bound without this factor is also true; we use it without proof.
+Up to
+constant factors, the cost to find a marked vertex is
+\begin{equation}\label{eq:classical-cost-1029}
+    S + \frac{1}{\eps} \left(C + \frac{1}{\delta}\, U\right).
+\end{equation}
+
+\begin{example}\label{exa:cost-1029}
+    Let $n = 1000$, $m = 10$ and $\delta = \sfrac{1}{4}$, with the costs $S = 5$, $C = 2$ and
+    $U = 1$.
+    \begin{enumerate}
+        \item $\eps = \sfrac{10}{1000} = \sfrac{1}{100}$, so the expected number of checks is $100$.
+        \item Each walk has $\ceil{\sfrac{1}{\delta}} = 4$ steps and costs $4U = 4$.
+        \item The expected cost is at most
+              $S + \frac{1}{\eps} \left(C + 4U\right) = 5 + 100 \cdot (2 + 4) = 605$.
+    \end{enumerate}
+\end{example}
+
+\section{Quantum Walk Search}\label{sec:qwalk-1029}
+
+The quantum walk uses two registers $\ket{x}\ket{y}$: $x$ is the previous vertex and $y$ is the
+current vertex. The second register plays the role that the coin had for the walk on the line
+(\cref{def:qwalk-1027}).
+
+\begin{definition}[The States of the Quantum Walk]\label{def:qstates-1029}
+    For a vertex $x$ let
+    \[\ket{p_x} = \frac{1}{\sqrt{d}} \sum_{y \sim x} \ket{y}\]
+    be the uniform superposition of all neighbours of $x$. With $M$ the set of marked vertices and
+    $1 \leq m \leq n - 1$, let
+    \[\ket{U} = \frac{1}{\sqrt{n}} \sum_{x \in V} \ket{x}\ket{p_x}, \qquad
+        \ket{G} = \frac{1}{\sqrt{m}} \sum_{x \in M} \ket{x}\ket{p_x}, \qquad
+        \ket{B} = \frac{1}{\sqrt{n - m}} \sum_{x \notin M} \ket{x}\ket{p_x}.\]
+\end{definition}
+
+The state $\ket{U}$ is the uniform superposition of all directed edges, the quantum version of the
+uniform distribution. It is not the update cost $U$.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:ugb-1029}\label{lem:ugb-1029}
+    Show that $\ket{G}$ and $\ket{B}$ are orthonormal and that
+    \[\ket{U} = \sqrt{\frac{m}{n}}\, \ket{G} + \sqrt{\frac{n-m}{n}}\, \ket{B}
+        = \sin\theta \ket{G} + \cos\theta \ket{B}, \qquad \text{where } \sin\theta = \sqrt{\eps}\]
+    and $\theta \in (0, \sfrac{\pi}{2})$.
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    \leavevmode
+    \begin{enumerate}
+        \item \emph{The states $\ket{x}\ket{p_x}$ are orthonormal.} The neighbours of $x$ are $d$
+              different basis states, so $\braket{p_x}{p_x} = \frac{1}{d} \cdot d = 1$. For two
+              vertices $x, x'$, the inner product of $\ket{x}\ket{p_x}$ and $\ket{x'}\ket{p_{x'}}$ is
+              $\braket{x}{x'}\braket{p_x}{p_{x'}}$, which is $1$ for $x = x'$ and $0$ for
+              $x \neq x'$.
+        \item \emph{$\ket{G}$ and $\ket{B}$ are orthonormal.} By item 1,
+              $\braket{G}{G} = \frac{m}{m} = 1$ and $\braket{B}{B} = \frac{n-m}{n-m} = 1$. No
+              vertex is both marked and not marked, so $\braket{G}{B} = 0$.
+        \item \emph{The decomposition.} Split the sum over $V$ into the marked and the other
+              vertices:
+              \begin{align*}
+                  \ket{U} & = \frac{1}{\sqrt{n}} \sum_{x \in M} \ket{x}\ket{p_x}
+                  + \frac{1}{\sqrt{n}} \sum_{x \notin M} \ket{x}\ket{p_x}                          \\
+                          & = \frac{\sqrt{m}}{\sqrt{n}} \ket{G} + \frac{\sqrt{n-m}}{\sqrt{n}} \ket{B}
+                  = \sqrt{\eps}\, \ket{G} + \sqrt{1 - \eps}\, \ket{B}.
+              \end{align*}
+        \item \emph{The angle.} Both coefficients are positive and their squares add up to $1$. So
+              there is exactly one $\theta \in (0, \sfrac{\pi}{2})$ with $\sin\theta = \sqrt{\eps}$
+              and $\cos\theta = \sqrt{1 - \eps}$.
+    \end{enumerate}
+\end{wsolution}
+\end{exercisebox}
+
+This is the picture of Grover's algorithm (\cref{eq:h-AB-1006}), with $\ket{U}$ in place of
+$\ket{h}$, and the search works in the same way:
+\begin{enumerate}
+    \item Prepare $\ket{U}$ (cost $S$).
+    \item Repeat $k$ times:
+          \begin{enumerate}
+              \item \emph{Reflect about $\ket{B}$} (cost $C$, one check): apply $Z_M$, which maps
+                    $\ket{x}\ket{y}$ to $-\ket{x}\ket{y}$ if $x$ is marked and leaves it unchanged
+                    otherwise. So $Z_M\ket{G} = -\ket{G}$ and $Z_M\ket{B} = \ket{B}$.
+              \item \emph{Reflect about $\ket{U}$} (cost $\frac{1}{\sqrt{\delta}}\, U$): apply
+                    $2\ket{U}\bra{U} - I$. This reflection is built, up to a small error, from
+                    steps of the quantum walk with phase estimation (\cref{ex:reflect-1103}); we do
+                    not analyse the error.
+          \end{enumerate}
+    \item Measure the first register.
+\end{enumerate}
+We apply \cref{lem:tworef-1008} to the two reflections $Z_M$ and $2\ket{U}\bra{U} - I$, with
+$\ket{G}$ as $\ket{A}$ and $\ket{U}$ as $\ket{\psi}$. Each round adds $2\theta$ to the angle
+(\cref{fig:plane-1029}), and the state after $k$ rounds is
+\begin{equation}\label{eq:rounds-1029}
+    \sin\left((2k+1)\theta\right) \ket{G} + \cos\left((2k+1)\theta\right) \ket{B}.
+\end{equation}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.78, every node/.style={font=\small}]
+        \draw[->] (-1.2,0) -- (4.6,0) node[right] {$\ket{B}$};
+        \draw[->] (0,-1.5) -- (0,4.2) node[above] {$\ket{G}$};
+        \draw[->, thick] (0,0) -- (18:3.8) node[right] {$\ket{U}$};
+        \draw[->, thick] (0,0) -- (-18:3.8) node[right] {$Z_M\ket{U}$};
+        \draw[->, thick] (0,0) -- (54:3.8)
+        node[above right] {$\left(2\ket{U}\bra{U} - I\right) Z_M \ket{U}$};
+        \draw (1.5,0) arc (0:18:1.5) node[midway, right] {$\theta$};
+        \draw (1.5,0) arc (0:-18:1.5) node[midway, right] {$\theta$};
+        \draw (18:2.6) arc (18:54:2.6) node[midway, above right] {$2\theta$};
+    \end{tikzpicture}
+    \caption{One round of the quantum walk search: the reflection about $\ket{B}$ followed by the
+        reflection about $\ket{U}$ takes the angle $\theta$ to $3\theta$.}
+    \label{fig:plane-1029}
+\end{figure}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:rounds-1029}
+    How many rounds does the search need? Let $k$ be an integer closest to
+    $\frac{\pi}{4\theta} - \frac{1}{2}$. Show that after $k$ rounds the measurement gives a marked
+    vertex with probability at least $1 - \eps$, and that $k \leq \frac{\pi}{4\sqrt{\eps}}$. Find $k$
+    and the success probability for $\eps = \sfrac{1}{100}$.
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    \leavevmode
+    \begin{enumerate}
+        \item $\ket{G}$ contains only marked $x$ and $\ket{B}$ only $x$ that are not marked. So
+              measuring the first register of the state in \cref{eq:rounds-1029} gives a marked
+              vertex with probability $\sin^2\left((2k+1)\theta\right)$.
+        \item By the choice of $k$,
+              $\abs{k - \left(\frac{\pi}{4\theta} - \frac{1}{2}\right)} \leq \frac{1}{2}$.
+              Multiplying by $2\theta$ gives $\abs{(2k+1)\theta - \frac{\pi}{2}} \leq \theta$.
+        \item The cosine is even and decreasing on $[0, \sfrac{\pi}{2}]$, and
+              $\theta < \sfrac{\pi}{2}$, so
+              \[\sin^2\left((2k+1)\theta\right) = \cos^2\left((2k+1)\theta - \tfrac{\pi}{2}\right)
+                  \geq \cos^2\theta = 1 - \eps.\]
+        \item By item 2, $k \leq \frac{\pi}{4\theta}$. Since $\theta \geq \sin\theta = \sqrt{\eps}$,
+              this gives $k \leq \frac{\pi}{4\sqrt{\eps}}$.
+        \item For $\eps = \sfrac{1}{100}$: $\sin\theta = 0.1$, so $\theta \approx 0.1002$ and
+              $\frac{\pi}{4\theta} - \frac{1}{2} \approx 7.34$. So $k = 7$, and the success
+              probability is $\sin^2(15\theta) \approx 0.995$. Seven rounds replace the $100$
+              expected samples of the classical search.
+    \end{enumerate}
+\end{wsolution}
+\end{exercisebox}
+
+So the number of rounds is about $\sfrac{1}{\sqrt{\eps}}$ in place of the $\sfrac{1}{\eps}$ samples,
+and one reflection about $\ket{U}$ takes about $\sfrac{1}{\sqrt{\delta}}$ steps of the walk in place
+of $\sfrac{1}{\delta}$, because the quantum walk operator has a phase gap of order
+$\sqrt{\delta}$ (\cref{ex:reflect-1103}). This framework is due to Magniez, Nayak, Roland and
+Santha, with the quantum walks of Szegedy. We state the resulting cost without proof.
+
+\begin{theorem}[Cost of the Quantum Walk Search]\label{thm:qcost-1029}
+    With about $\sfrac{1}{\sqrt{\eps}}$ rounds, the quantum walk search finds a marked vertex with
+    constant probability, and its cost is of order
+    \[S + \frac{1}{\sqrt{\eps}} \left(C + \frac{1}{\sqrt{\delta}}\, U\right).\]
+\end{theorem}
+
+\begin{center}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{lll}
+        \toprule
+                                        & Classical walk                & Quantum walk \\
+        \midrule
+        Samples or rounds               & $\sfrac{1}{\eps}$             & $\sfrac{1}{\sqrt{\eps}}$   \\
+        Walk steps for each             & $\sfrac{1}{\delta}$           & $\sfrac{1}{\sqrt{\delta}}$ \\
+        Cost                            & $S + \frac{1}{\eps} \left(C + \frac{1}{\delta} U\right)$
+                                        & $S + \frac{1}{\sqrt{\eps}}
+            \left(C + \frac{1}{\sqrt{\delta}} U\right)$                                        \\
+        Numbers of \cref{exa:cost-1029} & $5 + 100 \cdot (2 + 4) = 605$ & $5 + 10 \cdot (2 + 2) = 45$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+The last row puts the numbers into the formulas of order, with $\sfrac{1}{\sqrt{\eps}} = 10$ rounds;
+the exact count of \cref{ex:rounds-1029} is $7$.
+
+\begin{example}[Grover's Algorithm as a Walk]\label{exa:grover-walk-1029}
+    Search among $N$ inputs with one solution is a walk on the complete graph $K_N$ with one marked
+    vertex.
+    \begin{enumerate}
+        \item $n = N$ and $m = 1$, so $\eps = \sfrac{1}{N}$.
+        \item $\delta = \frac{N-2}{N-1} \approx 1$ (\cref{exa:complete-1029}).
+        \item A check is one query, and setup and update need no query, so $S$, $U$ and $C$ are
+              constants.
+        \item Classical cost: of order $S + N (C + U)$, which is $\bigO{N}$.
+        \item Quantum cost: of order $S + \sqrt{N} (C + U)$, which is $\bigO{\sqrt{N}}$, as in
+              Grover's algorithm (\cref{sec:grover-analysis-1006}).
+    \end{enumerate}
+\end{example}
+
+\section{The Johnson Graph and Element Distinctness}\label{sec:johnson-1029}
+
+\begin{definition}[Johnson Graph]\label{def:johnson-1029}
+    Let $1 \leq r \leq n - 1$. The vertices of the \textbf{Johnson graph} $J(n, r)$ are the
+    $r$-element subsets of $\set{1, \dots, n}$. Two subsets are adjacent if they share exactly
+    $r - 1$ elements.
+\end{definition}
+
+So a step of the walk on $J(n, r)$ removes one element of the subset and adds one new element
+(\cref{fig:johnson-1029}).
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[every node/.style={font=\small},
+            sub/.style={draw, rounded corners=2pt, fill=white, inner sep=3pt}]
+        \node[sub] (a12) at (90:2.3) {$\set{1,2}$};
+        \node[sub] (a13) at (30:2.3) {$\set{1,3}$};
+        \node[sub] (a23) at (-30:2.3) {$\set{2,3}$};
+        \node[sub] (a34) at (-90:2.3) {$\set{3,4}$};
+        \node[sub] (a24) at (-150:2.3) {$\set{2,4}$};
+        \node[sub] (a14) at (150:2.3) {$\set{1,4}$};
+        % the hexagon
+        \draw (a13) -- (a23) -- (a34) -- (a24) -- (a14) -- (a12);
+        \draw[very thick] (a12) -- (a13) node[midway, above right=-1pt] {remove $2$, add $3$};
+        % the two triangles
+        \draw (a12) -- (a23) -- (a24) -- (a12);
+        \draw (a13) -- (a34) -- (a14) -- (a13);
+    \end{tikzpicture}
+    \caption{The Johnson graph $J(4, 2)$. It has $\binom{4}{2} = 6$ vertices and every vertex has
+        $4$ neighbours: all subsets except itself and its complement.}
+    \label{fig:johnson-1029}
+\end{figure}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:johnson-degree-1029}
+    Show that $J(n, r)$ has $\binom{n}{r}$ vertices and that every vertex has exactly $r(n - r)$
+    neighbours. List the neighbours of $\set{1, 2}$ in $J(4, 2)$.
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    \leavevmode
+    \begin{enumerate}
+        \item There are $\binom{n}{r}$ subsets of $\set{1, \dots, n}$ with $r$ elements.
+        \item Let $A$ be a vertex. For $i \in A$ and $j \notin A$ the set
+              $B = (A \setminus \set{i}) \cup \set{j}$ has $r$ elements and shares the $r - 1$
+              elements of $A \setminus \set{i}$ with $A$, so $B$ is a neighbour of $A$.
+        \item Every neighbour $B$ of $A$ has this form: $A$ and $B$ share $r - 1$ elements, so
+              exactly one element $i$ of $A$ is not in $B$ and exactly one element $j$ of $B$ is not
+              in $A$.
+        \item Different pairs $(i, j)$ give different sets $B$, because $i$ is the only element of
+              $A \setminus B$ and $j$ the only element of $B \setminus A$. There are $r$ choices
+              for $i$ and $n - r$ choices for $j$, so $A$ has $r(n - r)$ neighbours.
+        \item In $J(4, 2)$ the vertex $\set{1, 2}$ has $2 \cdot 2 = 4$ neighbours. Removing $1$
+              gives $\set{2, 3}$ and $\set{2, 4}$, and removing $2$ gives $\set{1, 3}$ and
+              $\set{1, 4}$.
+    \end{enumerate}
+\end{wsolution}
+\end{exercisebox}
+
+So $J(n, r)$ is $d$-regular with $d = r(n - r)$. We use its spectral gap without proof: for
+$2 \leq r \leq \sfrac{n}{2}$ and $n \geq 6$,
+\begin{equation}\label{eq:johnson-gap-1029}
+    \delta = \frac{n}{r(n - r)}, \qquad \text{and } \delta \approx \frac{1}{r} \text{ when $r$ is
+        much smaller than $n$.}
+\end{equation}
+
+\subsection{Element Distinctness}
+
+We are given $x_1, \dots, x_n$ through queries: a query to the index $i$ returns $x_i$. We want to
+find two indices $i \neq j$ with $x_i = x_j$, a \emph{collision}. The cost is the number of queries.
+Classically we query all $n$ values.
+
+We walk on $J(n, r)$. A vertex is a set $A$ of $r$ indices, and with it we store the values $x_i$
+for $i \in A$. A vertex is marked if it contains a collision: $x_i = x_j$ for some $i \neq j$ in
+$A$. One step removes an index from $A$, adds a new index and queries its value.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:ed-eps-1029}
+    Let $r \geq 2$ and suppose that there is exactly one collision, $x_{i_0} = x_{j_0}$. Show that the fraction of
+    marked vertices of $J(n, r)$ is
+    \[\eps = \frac{\binom{n-2}{r-2}}{\binom{n}{r}} = \frac{r}{n} \cdot \frac{r - 1}{n - 1},\]
+    and check this for $n = 4$ and $r = 2$.
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    \leavevmode
+    \begin{enumerate}
+        \item A set $A$ is marked exactly when it contains both $i_0$ and $j_0$.
+        \item Such a set consists of $i_0$, $j_0$ and $r - 2$ of the other $n - 2$ indices, so
+              there are $\binom{n-2}{r-2}$ marked vertices.
+        \item Dividing by the number $\binom{n}{r}$ of vertices,
+              \[\eps = \frac{(n-2)!}{(r-2)!\,(n-r)!} \cdot \frac{r!\,(n-r)!}{n!}
+                  = \frac{r(r-1)}{n(n-1)}.\]
+        \item For $n = 4$ and $r = 2$ this is $\frac{2 \cdot 1}{4 \cdot 3} = \frac{1}{6}$: of the six
+              vertices of \cref{fig:johnson-1029}, only the set $\set{i_0, j_0}$ is marked.
+    \end{enumerate}
+    In words: a random set of $r$ indices contains $i_0$ with probability $\sfrac{r}{n}$, and then
+    it contains $j_0$ with probability $\sfrac{(r-1)}{(n-1)}$. With more than one collision the
+    fraction of marked vertices is at least this large.
+\end{wsolution}
+\end{exercisebox}
+
+The costs, counted in queries, are
+\begin{itemize}
+    \item $S = r + 1$: $r$ queries for the values of the start subset, and one more for its
+          neighbour in the second register of the quantum walk,
+    \item $C = 0$: the values of the subset are stored, so looking for a collision among them needs
+          no query,
+    \item $U = \bigO{1}$: a step changes one index, so it needs a constant number of queries.
+\end{itemize}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:ed-cost-1029}
+    Let $n \geq 27$ and $2 \leq r \leq \sfrac{n}{2}$, and suppose that there is exactly one
+    collision. Show that
+    \begin{enumerate}
+        \item the quantum walk on $J(n, r)$ finds the collision with
+              $\bigO{r + \sfrac{n}{\sqrt{r}}}$ queries,
+        \item for $r = \ceil{n^{2/3}}$ this is $\bigO{n^{2/3}}$ queries, and
+              $r + \sfrac{n}{\sqrt{r}} \geq n^{2/3}$ for every $r$, so no other $r$ improves the
+              bound,
+        \item the cost bound $S + \frac{1}{\eps}\left(C + \frac{1}{\delta} U\right)$ of the
+              classical walk is at least $n$ for every $r$, so this bound gives nothing better than
+              querying all $n$ values.
+    \end{enumerate}
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    We use $\eps = \frac{r(r-1)}{n(n-1)}$ (\cref{ex:ed-eps-1029}) and $\delta = \frac{n}{r(n-r)}$
+    (\cref{eq:johnson-gap-1029}).
+
+    \emph{Part 1.}
+    \begin{enumerate}
+        \item Since $r \geq 2$, we have $r - 1 \geq \sfrac{r}{2}$, so
+              $\frac{1}{\eps} = \frac{n(n-1)}{r(r-1)} \leq \frac{2n^2}{r^2}$ and
+              $\frac{1}{\sqrt{\eps}} \leq \frac{\sqrt{2}\, n}{r}$.
+        \item $\frac{1}{\delta} = \frac{r(n-r)}{n} \leq r$, so $\frac{1}{\sqrt{\delta}} \leq \sqrt{r}$.
+        \item With $S = r + 1$, $C = 0$ and $U \leq c$ for a constant $c$, the cost of
+              \cref{thm:qcost-1029} is of order
+              \[S + \frac{1}{\sqrt{\eps}} \left(C + \frac{1}{\sqrt{\delta}}\, U\right)
+                  \leq r + 1 + \frac{\sqrt{2}\, n}{r} \cdot \sqrt{r} \cdot c
+                  = r + 1 + \frac{\sqrt{2}\, c\, n}{\sqrt{r}}
+                  = \bigO{r + \frac{n}{\sqrt{r}}}.\]
+    \end{enumerate}
+
+    \emph{Part 2.} The two terms are equal when $r = \sfrac{n}{\sqrt{r}}$, that is $r^{3/2} = n$ and
+    $r = n^{2/3}$.
+    \begin{enumerate}
+        \item Let $r = \ceil{n^{2/3}}$. For $n \geq 27$ we have $2 \leq r \leq n^{2/3} + 1 \leq
+                  \sfrac{n}{2}$, so part 1 applies.
+        \item $r \leq n^{2/3} + 1$, and $r \geq n^{2/3}$ gives
+              $\frac{n}{\sqrt{r}} \leq \frac{n}{n^{1/3}} = n^{2/3}$. So the number of queries is
+              $\bigO{n^{2/3}}$.
+        \item For every $r$ we have $r + \frac{n}{\sqrt{r}} \geq n^{2/3}$: if $r \geq n^{2/3}$ the
+              first term is at least $n^{2/3}$, and if $r < n^{2/3}$ then $\sqrt{r} < n^{1/3}$ and
+              the second term is larger than $n^{2/3}$.
+    \end{enumerate}
+
+    \emph{Part 3.}
+    \begin{enumerate}
+        \item $\frac{1}{\eps} = \frac{n(n-1)}{r(r-1)} \geq \frac{n(n-1)}{r^2} \geq \frac{n^2}{2r^2}$,
+              because $n - 1 \geq \sfrac{n}{2}$.
+        \item $\frac{1}{\delta} = \frac{r(n-r)}{n} \geq \frac{r}{2}$, because
+              $n - r \geq \sfrac{n}{2}$.
+        \item A step of the classical walk queries the value of the new index, so $U \geq 1$,
+              and $S \geq r$. So the cost is at least
+              \[r + \frac{n^2}{2r^2} \cdot \frac{r}{2} = r + \frac{n^2}{4r}
+                  \geq 2\sqrt{r \cdot \frac{n^2}{4r}} = n,\]
+              where the last step is $a + b \geq 2\sqrt{ab}$ for $a, b \geq 0$.
+    \end{enumerate}
+\end{wsolution}
+\end{exercisebox}
+
+So the quantum walk solves element distinctness with one collision in $\bigO{n^{2/3}}$ queries, where
+the bound for the classical walk is of order $n$.
+
+\begin{example}\label{exa:ed-1029}
+    Let $n = 1000$ and $r = n^{2/3} = 100$, with one collision.
+    \begin{enumerate}
+        \item $\eps = \frac{100 \cdot 99}{1000 \cdot 999} \approx 0.0099$, so
+              $\frac{1}{\sqrt{\eps}} \approx 10$.
+        \item $\delta = \frac{1000}{100 \cdot 900} = \frac{1}{90}$, so
+              $\frac{1}{\sqrt{\delta}} \approx 9.5$.
+        \item The cost of the quantum walk is of order
+              $r + 1 + 10 \cdot 9.5 \cdot U = 101 + 95\, U$ queries, up to constant factors,
+              where the classical algorithm queries all $1000$ values.
+    \end{enumerate}
+\end{example}

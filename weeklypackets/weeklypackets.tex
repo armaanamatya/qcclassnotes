@@ -1,8 +1,9 @@
-% Weekly exam packets for midterm 1: one section per week, read after that week's review session.
+% Weekly exam packets: one section per week, read after that week's review session.
+% Weeks 1--7 are for midterm 1, weeks 10--14 for exam 2.
 % Each week lists the scribe results to have open, then likely questions with full solutions.
-% Scribe numbers and pages are read from ../exampacket/exampacket.aux (xr-hyper), whose first 53
-% pages are the scribes exactly as submitted (submission/Amatya_Scribes1.pdf), the copy allowed in
-% the exam. Build exampacket/ first, then from this folder:
+% Scribe numbers and pages are read from ../exampacket/exampacket.aux (xr-hyper), whose first
+% pages are the scribes (scribes/main.pdf), the copy allowed in the exam.
+% Build exampacket/ first, then from this folder:
 %   pdflatex -interaction=nonstopmode weeklypackets.tex   (three passes)
 
 \documentclass[a4paper,11pt,final]{article}
@@ -67,7 +68,7 @@ Professor Gopal Pandurangan\\
 
 \vspace{0.1in}
 
-\textbf{Weekly Exam Packets for Midterm 1} (lectures of August 25 -- October 8, 2026)
+\textbf{Weekly Exam Packets} (lectures of August 25 -- November 24, 2026)
 
 \vspace{0.1in}
 
@@ -75,12 +76,13 @@ Professor Gopal Pandurangan\\
 
 \vspace{0.1in}
 
-One section per week. Read it after that week's review session. Each section starts with the
+One section per week: weeks 1--7 for midterm 1 and weeks 10--14 for exam 2. Read a section after
+that week's review session. Each section starts with the
 results to have open in the scribes, then gives likely questions with full solutions. The
 questions are a guess at the exam, not questions from the professor: they take the exercises
 assigned in class and change the function, the numbers or one step. Every solution says which
-scribe results it uses. Numbers such as ``Theorem 6, p.~8'' refer to the scribes as submitted
-(\texttt{submission/Amatya\_Scribes1.pdf}), the only copy allowed in the exam. A week only uses material up to that
+scribe results it uses. Numbers such as ``Theorem 6, p.~8'' refer to the scribes
+(\texttt{scribes/main.pdf}), the only copy allowed in the exam. A week only uses material up to that
 week. The few places that go beyond the scribes are marked.
 
 \tableofcontents
@@ -100,5 +102,16 @@ week. The few places that go beyond the scribes are marked.
 \input{tex/week6}
 \clearpage
 \input{tex/week7}
+\clearpage
+% Weeks 8 and 9 have no packet; the section number is the week number.
+\setcounter{section}{9}
+\input{tex/week10}
+\clearpage
+\input{tex/week11}
+\clearpage
+\setcounter{section}{12}
+\input{tex/week13}
+\clearpage
+\input{tex/week14}
 
 \end{document}

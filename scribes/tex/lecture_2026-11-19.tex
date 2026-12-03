@@ -1,0 +1,402 @@
+% In this lecture, we define \emph{nonlocal games} and show that random bits do not help classical
+% players. In the \emph{GHZ game} classical players win with probability at most $\sfrac{3}{4}$, and
+% players who share an entangled state always win. We end with the rules of the \emph{CHSH game}.
+
+\section{Nonlocal Games}
+
+In a nonlocal game several players work together, and they cannot talk to each other while the
+game is played. We compare how well they play with shared random bits and with a shared entangled
+state.
+
+\begin{definition}[Nonlocal Game]\label{def:nonlocal-1119}
+    A \textbf{nonlocal game} is played by a \textbf{referee} and two or more cooperating
+    \textbf{players} (Alice, Bob, Charlie, \dots).
+    \begin{enumerate}
+        \item The referee picks \textbf{questions} $(r, s, \dots)$ from a distribution that the
+              players know, and sends $r$ to Alice, $s$ to Bob, and so on. Each player sees only
+              their own question.
+        \item Each player sends an \textbf{answer} to the referee: $a$ from Alice, $b$ from Bob, and
+              so on. The players do not communicate with each other once the questions are sent.
+        \item The referee evaluates a predicate on the questions and the answers. The players know
+              the predicate, and they \textbf{win} if it is true.
+    \end{enumerate}
+    Before the game the players agree on a \textbf{strategy}.
+    \begin{itemize}
+        \item In a \textbf{deterministic strategy} the answer of each player is a function of that
+              player's question.
+        \item In a \textbf{randomized strategy} the players pick finitely many random bits before
+              the questions are chosen, independently of the questions. Some bits are shared by all
+              players and some are private to one player. The answer of each player is a function
+              of that player's question and of the random bits that the player holds.
+        \item In a \textbf{quantum strategy} the players prepare a state of several qubits before
+              the game, and each player takes some of the qubits. A player who receives a question
+              applies gates to their own qubits and measures them. The gates depend on the question,
+              and the answer is a function of the question and the measurement outcome.
+    \end{itemize}
+    Deterministic and randomized strategies are the \textbf{classical strategies}. The
+    \textbf{winning probability} of a strategy is the probability that the players win, over the
+    choice of the questions, the random bits and the measurement outcomes.
+\end{definition}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[every node/.style={font=\small},
+            party/.style={draw, rounded corners, minimum width=1.9cm, minimum height=0.8cm}]
+        \node[party] (A) at (-4,3) {Alice};
+        \node[party] (B) at (4,3) {Bob};
+        \node[party] (R) at (0,0) {Referee};
+        % questions and answers
+        \draw[->] (R) to[bend left=12] node[below left] {$r$} (A);
+        \draw[->] (A) to[bend left=12] node[above right] {$a$} (R);
+        \draw[->] (R) to[bend right=12] node[below right] {$s$} (B);
+        \draw[->] (B) to[bend right=12] node[above left] {$b$} (R);
+        % no communication
+        \draw[dashed] (A) -- (B);
+        \draw[thick] (-0.18,2.82) -- (0.18,3.18);
+        \draw[thick] (-0.18,3.18) -- (0.18,2.82);
+        \node[below] at (0,2.8) {no communication};
+        % shared resource
+        \draw[dotted, thick] (A.north east) to[bend left=18]
+        node[above] {shared before the game: random bits or entangled qubits} (B.north west);
+    \end{tikzpicture}
+    \caption{A nonlocal game with two players: questions $r$, $s$ and answers $a$, $b$.}
+    \label{fig:nonlocal-1119}
+\end{figure}
+
+In a quantum strategy the players still send nothing to each other: each player acts only on their
+own qubits (\cref{fig:nonlocal-1119}).
+
+\needspace{9\baselineskip} % keep the exercise and the start of its solution on one page
+\begin{exercisebox}
+\begin{exercise}\label{ex:xor-1119}
+    Alice and Bob receive independent uniform bits $r$ and $s$, answer with bits $a$ and $b$, and
+    win if $a \oplus b = r \oplus s$. Find a deterministic strategy that always wins. With one shared
+    uniform bit $\lambda$, does the randomized strategy $a = r \oplus \lambda$,
+    $b = s \oplus \lambda$ also always win?
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    Let Alice answer $a = r$ and Bob answer $b = s$. Each answer is a function of the player's own
+    question, so this is a deterministic strategy, and $a \oplus b = r \oplus s$ for all four
+    question pairs. So it wins with probability $1$.
+
+    The randomized strategy also always wins: since $\lambda \oplus \lambda = 0$,
+    \[a \oplus b = (r \oplus \lambda) \oplus (s \oplus \lambda) = r \oplus s.\]
+    For $\lambda = 0$ it is the strategy $a = r$, $b = s$, and for $\lambda = 1$ it is the
+    deterministic strategy $a = r \oplus 1$, $b = s \oplus 1$. So the shared bit chooses one of two
+    deterministic strategies.
+\end{wsolution}
+\end{exercisebox}
+
+\section{Random Bits Do Not Help Classical Players}
+
+As in \cref{ex:xor-1119}, every randomized strategy is a mixture of deterministic strategies.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:deterministic-1119}\label{lem:deterministic-1119}
+    Show that for every randomized strategy of a nonlocal game there is a deterministic strategy
+    that wins with at least the same probability.
+\end{exercise}
+\tcblower
+\begin{proof}
+    Fix a randomized strategy of the game.
+    \begin{enumerate}
+        \item \emph{Fix the random bits.} Let $\lambda$ be the values of all random bits of the
+              strategy, shared and private. There are finitely many values, and we write
+              $p_\lambda$ for the probability of the value $\lambda$. For a fixed $\lambda$ the
+              answer of each player is a function of that player's question, so the players follow
+              a deterministic strategy $D_\lambda$.
+        \item \emph{Condition on the random bits.} For a deterministic strategy $D$, let $w(D)$ be
+              its winning probability, over the choice of the questions. The random bits are
+              independent of the questions, so given the value $\lambda$ the players win with
+              probability $w(D_\lambda)$, and
+              \[\prob{\text{win}} = \sum_{\lambda} p_\lambda \, w(D_\lambda).\]
+        \item \emph{An average is at most the maximum.} Let $\mu$ be a value for which $w(D_\mu)$
+              is largest. Since $\sum_\lambda p_\lambda = 1$,
+              \[\prob{\text{win}} = \sum_{\lambda} p_\lambda \, w(D_\lambda)
+                  \leq \sum_{\lambda} p_\lambda \, w(D_\mu) = w(D_\mu).\]
+    \end{enumerate}
+    So the deterministic strategy $D_\mu$ wins with at least the same probability.
+\end{proof}
+\end{exercisebox}
+
+So to bound the winning probability of all classical strategies, it is enough to bound it for
+deterministic strategies. For two players a deterministic strategy is given by the answers
+$a_r$ of Alice to each question $r$ and the answers $b_s$ of Bob to each question $s$.
+
+\section{The GHZ Game}
+
+\begin{definition}[GHZ Game]\label{def:ghz-1119}
+    The \textbf{GHZ game} has three players, Alice, Bob and Charlie. The referee picks the questions
+    $rst$ uniformly from the four bit strings $\set{000, 011, 101, 110}$ and sends $r$ to Alice, $s$
+    to Bob and $t$ to Charlie. The answers are bits $a$, $b$ and $c$. The players win if
+    \[a \oplus b \oplus c = r \vee s \vee t.\]
+\end{definition}
+
+So the answers must have even parity for the questions $000$ and odd parity for the other three
+question strings (\cref{fig:ghz-1119}). A player who receives $0$ cannot tell which case holds:
+Alice receives $r = 0$ for both $000$ and $011$.
+
+\begin{figure}[ht]
+    \centering
+    \begin{minipage}{0.52\textwidth}
+        \centering
+        \begin{tikzpicture}[every node/.style={font=\small},
+                party/.style={draw, rounded corners, minimum width=1.6cm, minimum height=0.75cm}]
+            \node[party] (A) at (0,2.2) {Alice};
+            \node[party] (B) at (-2.4,-1.2) {Bob};
+            \node[party] (C) at (2.4,-1.2) {Charlie};
+            \node[draw, circle, inner sep=2pt] (P) at (0,0) {$\ket{\psi}$};
+            \draw[dashed] (P) -- (A) node[midway, right] {qubit 1};
+            \draw[dashed] (P) -- (B) node[midway, above left] {qubit 2};
+            \draw[dashed] (P) -- (C) node[midway, above right] {qubit 3};
+            \node[above] at (A.north) {question $r$, answer $a$};
+            \node[below] at (B.south) {question $s$, answer $b$};
+            \node[below] at (C.south) {question $t$, answer $c$};
+        \end{tikzpicture}
+    \end{minipage}%
+    \begin{minipage}{0.4\textwidth}
+        \centering
+        \begin{tabular}{cc}
+            \toprule
+            questions $rst$ & $a \oplus b \oplus c$ must be \\
+            \midrule
+            $000$           & $0$                           \\
+            $011$           & $1$                           \\
+            $101$           & $1$                           \\
+            $110$           & $1$                           \\
+            \bottomrule
+        \end{tabular}
+    \end{minipage}
+    \caption{The GHZ game. In the quantum strategy each player holds one qubit of the shared state
+        $\ket{\psi}$ of \cref{eq:ghzstate-1119}.}
+    \label{fig:ghz-1119}
+\end{figure}
+
+\subsection{Classical Strategies}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:ghz-classical-1119}\label{thm:ghz-classical-1119}
+    Show that every classical strategy wins the GHZ game with probability at most $\sfrac{3}{4}$.
+    Find a deterministic strategy that wins with probability exactly $\sfrac{3}{4}$.
+\end{exercise}
+\tcblower
+\begin{proof}
+    By \cref{lem:deterministic-1119} it is enough to prove the bound for deterministic strategies.
+    \begin{enumerate}
+        \item \emph{The winning conditions.} Let $a_r$, $b_s$ and $c_t$ be the answers of Alice,
+              Bob and Charlie to the questions $r$, $s$ and $t$. The players win for all four
+              question strings if and only if
+              \begin{align*}
+                  a_0 \oplus b_0 \oplus c_0 & = 0 &  & \text{(questions $000$)}, \\
+                  a_0 \oplus b_1 \oplus c_1 & = 1 &  & \text{(questions $011$)}, \\
+                  a_1 \oplus b_0 \oplus c_1 & = 1 &  & \text{(questions $101$)}, \\
+                  a_1 \oplus b_1 \oplus c_0 & = 1 &  & \text{(questions $110$)}.
+              \end{align*}
+        \item \emph{The four conditions cannot all hold.} Suppose they do, and add the four
+              equations modulo $2$. Each of the six bits $a_0, a_1, b_0, b_1, c_0, c_1$ appears in
+              exactly two equations, so the left-hand sides add up to $0$. The right-hand sides add
+              up to $0 + 1 + 1 + 1 = 1$ modulo $2$. This is a contradiction.
+        \item \emph{The bound.} So the players lose for at least one of the four question strings.
+              Each string has probability $\sfrac{1}{4}$, so the winning probability is at most
+              $\sfrac{3}{4}$.
+        \item \emph{A strategy with $\sfrac{3}{4}$.} Let every player always answer $1$. Then
+              $a \oplus b \oplus c = 1$, so the players win for $011$, $101$ and $110$ and lose for
+              $000$. The winning probability is exactly $\sfrac{3}{4}$. \qedhere
+    \end{enumerate}
+\end{proof}
+\end{exercisebox}
+
+\subsection{A Quantum Strategy That Always Wins}
+
+Before the game the players prepare the three-qubit state
+\begin{equation}\label{eq:ghzstate-1119}
+    \ket{\psi} = \frac{1}{2}\left(\ket{000} - \ket{011} - \ket{101} - \ket{110}\right).
+\end{equation}
+It is a unit vector, because it has four amplitudes of absolute value $\sfrac{1}{2}$. Alice takes the
+first qubit, Bob the second and Charlie the third. Every player uses the same strategy
+(\cref{fig:ghzcircuit-1119}):
+\begin{enumerate}
+    \item If the question is $1$, apply a Hadamard gate to your qubit. If it is $0$, do nothing.
+    \item Measure your qubit and answer with the outcome.
+\end{enumerate}
+With $H^1 = H$ and $H^0 = I$, the state before the measurements is
+$\left(H^r \otimes H^s \otimes H^t\right)\ket{\psi}$.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.82, every node/.style={font=\small},
+            gate/.style={draw, fill=white, minimum size=7mm, inner sep=1pt},
+            meter/.style={draw, circle, fill=white, inner sep=1.5pt}]
+        \foreach \y/\q/\ans/\who in {2/r/a/Alice, 1/s/b/Bob, 0/t/c/Charlie} {
+                \draw (0,\y) -- (5,\y);
+                \node[gate] at (1.6,\y) {$H^{\q}$};
+                \node[meter] at (3.4,\y) {$M$};
+                \node[right] at (5,\y) {$\ans$ \quad (\who)};
+            }
+        \draw[decorate, decoration={brace, amplitude=5pt}] (-0.2,-0.3) -- (-0.2,2.3)
+        node[midway, left=6pt] {$\ket{\psi}$};
+    \end{tikzpicture}
+    \caption{The quantum strategy for the GHZ game. A player with the question $1$ applies $H^1 = H$,
+        and a player with the question $0$ applies $H^0 = I$.}
+    \label{fig:ghzcircuit-1119}
+\end{figure}
+
+\needspace{9\baselineskip} % keep the exercise and the start of its solution on one page
+\begin{exercisebox}
+\begin{exercise}\label{ex:hh-1119}\label{lem:hh-1119}
+    Compute $(H \otimes H)\left(\ket{00} - \ket{11}\right)$ and
+    $(H \otimes H)\left(\ket{01} + \ket{10}\right)$.
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    By \cref{eq:mixed-0915,eq:hadamard-0924}, for $x, y \in \set{0,1}$,
+    \begin{align*}
+        (H \otimes H)\ket{xy}
+         & = \tfrac{1}{2}\left(\ket{0} + (-1)^{x}\ket{1}\right)\left(\ket{0} + (-1)^{y}\ket{1}\right) \\
+         & = \tfrac{1}{2}\left(\ket{00} + (-1)^{y}\ket{01} + (-1)^{x}\ket{10}
+        + (-1)^{x+y}\ket{11}\right).
+    \end{align*}
+    So, by linearity,
+    \begin{align*}
+        (H \otimes H)\left(\ket{00} - \ket{11}\right)
+         & = \tfrac{1}{2}\left(\ket{00} + \ket{01} + \ket{10} + \ket{11}\right)
+        - \tfrac{1}{2}\left(\ket{00} - \ket{01} - \ket{10} + \ket{11}\right) \\
+         & = \ket{01} + \ket{10},                                             \\
+        (H \otimes H)\left(\ket{01} + \ket{10}\right)
+         & = \tfrac{1}{2}\left(\ket{00} - \ket{01} + \ket{10} - \ket{11}\right)
+        + \tfrac{1}{2}\left(\ket{00} + \ket{01} - \ket{10} - \ket{11}\right) \\
+         & = \ket{00} - \ket{11}.
+    \end{align*}
+    So $H \otimes H$ exchanges the two states $\ket{00} - \ket{11}$ and $\ket{01} + \ket{10}$.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:ghz-quantum-1119}\label{thm:ghz-quantum-1119}
+    The players share the state $\ket{\psi}$ of \cref{eq:ghzstate-1119} and use the strategy of
+    \cref{fig:ghzcircuit-1119}. For each of the four question strings, write down the state before
+    the measurements. Show that the players win the GHZ game with probability $1$.
+\end{exercise}
+\tcblower
+\begin{proof}
+    The three players together measure all three qubits. So if the state before the measurements
+    is $\sum_{a,b,c} \alpha_{abc}\ket{abc}$, the answers are $a$, $b$, $c$ with probability
+    $\abs{\alpha_{abc}}^2$ (\cref{def:qubit-0915}). It is enough to show, for each question string,
+    that every basis state $\ket{abc}$ with a nonzero amplitude has the right parity
+    $a \oplus b \oplus c$.
+    \begin{enumerate}
+        \item \emph{Questions $000$.} No gate is applied and the state is $\ket{\psi}$. Its basis
+              states $000$, $011$, $101$ and $110$ have an even number of ones, so
+              $a \oplus b \oplus c = 0 = r \vee s \vee t$.
+        \item \emph{Questions $011$.} Bob and Charlie apply a Hadamard gate, so the state is
+              $(I \otimes H \otimes H)\ket{\psi}$. Grouping the terms of $\ket{\psi}$ by the first
+              qubit gives
+              \begin{equation}\label{eq:ghzgroup-1119}
+                  \ket{\psi} = \tfrac{1}{2}\ket{0}\left(\ket{00} - \ket{11}\right)
+                  - \tfrac{1}{2}\ket{1}\left(\ket{01} + \ket{10}\right),
+              \end{equation}
+              and by linearity and \cref{ex:hh-1119},
+              \begin{align*}
+                  (I \otimes H \otimes H)\ket{\psi}
+                   & = \tfrac{1}{2}\ket{0}\left(\ket{01} + \ket{10}\right)
+                  - \tfrac{1}{2}\ket{1}\left(\ket{00} - \ket{11}\right)              \\
+                   & = \tfrac{1}{2}\left(\ket{001} + \ket{010} - \ket{100} + \ket{111}\right).
+              \end{align*}
+              The basis states $001$, $010$, $100$ and $111$ have an odd number of ones, so
+              $a \oplus b \oplus c = 1 = r \vee s \vee t$.
+        \item \emph{Questions $101$ and $110$.} Exchanging two of the three qubits does not change
+              $\ket{\psi}$: the state $\ket{000}$ stays the same, and the states $\ket{011}$,
+              $\ket{101}$ and $\ket{110}$, which all have the amplitude $-\sfrac{1}{2}$, are
+              permuted. So \cref{eq:ghzgroup-1119} also holds when the terms are grouped by the
+              second qubit or by the third qubit, and step~2 with the players exchanged gives
+              \begin{align*}
+                  (H \otimes I \otimes H)\ket{\psi}
+                   & = \tfrac{1}{2}\left(\ket{001} + \ket{100} - \ket{010} + \ket{111}\right), \\
+                  (H \otimes H \otimes I)\ket{\psi}
+                   & = \tfrac{1}{2}\left(\ket{100} + \ket{010} - \ket{001} + \ket{111}\right).
+              \end{align*}
+              Again all basis states have an odd number of ones, so
+              $a \oplus b \oplus c = 1 = r \vee s \vee t$.
+    \end{enumerate}
+    So the players win for every question string.
+\end{proof}
+\end{exercisebox}
+
+\begin{example}\label{exa:ghzrun-1119}
+    Let the questions be $011$. By step~2 of the last proof the state before the measurements is
+    $\frac{1}{2}\left(\ket{001} + \ket{010} - \ket{100} + \ket{111}\right)$.
+    \begin{enumerate}
+        \item The answers $abc$ are $001$, $010$, $100$ or $111$, each with probability
+              $\abs{\pm\sfrac{1}{2}}^2 = \sfrac{1}{4}$. These add up to $1$.
+        \item Alice answers $a = 1$ for $100$ and $111$, so with probability
+              $\sfrac{1}{4} + \sfrac{1}{4} = \sfrac{1}{2}$. In the same way Bob answers $1$ for
+              $010$ and $111$, and Charlie for $001$ and $111$, each with probability $\sfrac{1}{2}$.
+    \end{enumerate}
+    So the answer of each single player is a uniform bit, and only the parity of the three answers
+    is fixed.
+\end{example}
+
+By \cref{thm:ghz-classical-1119,thm:ghz-quantum-1119} the entangled state lets the players win a
+game that no classical strategy wins with probability more than $\sfrac{3}{4}$, without any
+communication.
+
+\section{The CHSH Game}
+
+\begin{definition}[CHSH Game]\label{def:chsh-1119}
+    The \textbf{CHSH game} has two players, Alice and Bob. The referee picks two independent
+    uniform bits $r$ and $s$, so each of the pairs $rs \in \set{00, 01, 10, 11}$ has probability
+    $\sfrac{1}{4}$, and sends $r$ to Alice and $s$ to Bob. The answers are bits $a$ and $b$. The
+    players win if
+    \[a \oplus b = r \wedge s.\]
+\end{definition}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:chsh-simple-1119}
+    For each question pair $rs$ of the CHSH game, which answers win? With what probability do the
+    players win if both always answer $0$? With what probability do they win if $a$ and $b$ are
+    independent uniform bits?
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    Each question pair has probability $\sfrac{1}{4}$.
+    \begin{enumerate}
+        \item \emph{The winning answers.} We have $r \wedge s = 1$ only for $rs = 11$, and
+              $a \oplus b = 0$ means $a = b$. So the answers must be equal unless both questions
+              are $1$:
+              \begin{center}
+                  \begin{tabular}{ccc}
+                      \toprule
+                      questions $rs$ & $r \wedge s$ & the players win if \\
+                      \midrule
+                      $00$           & $0$          & $a = b$            \\
+                      $01$           & $0$          & $a = b$            \\
+                      $10$           & $0$          & $a = b$            \\
+                      $11$           & $1$          & $a \neq b$         \\
+                      \bottomrule
+                  \end{tabular}
+              \end{center}
+        \item \emph{Both always answer $0$.} Then $a = b$, so the players win for $00$, $01$ and
+              $10$ and lose for $11$. So they win with probability $\sfrac{3}{4}$.
+        \item \emph{Independent uniform answers.} Then $a = b$ with probability $\sfrac{1}{2}$ and
+              $a \neq b$ with probability $\sfrac{1}{2}$, for every question pair. So the players
+              win with probability $\sfrac{1}{2}$.
+    \end{enumerate}
+\end{wsolution}
+\end{exercisebox}
+
+No classical strategy wins the CHSH game with probability more than $\sfrac{3}{4}$
+(\cref{ex:chsh-classical-1124}). With one shared Bell state
+$\frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right)$ the players win with probability
+$\cos^2(\sfrac{\pi}{8}) \approx 0.85$ (\cref{ex:chsh-quantum-1124}), and no quantum strategy does
+better (\cref{sec:bell-1124}). The best winning probabilities of the two games are:
+\begin{center}
+    \begin{tabular}{lccc}
+        \toprule
+        game & players & classical strategies & quantum strategies                    \\
+        \midrule
+        GHZ  & $3$     & $\sfrac{3}{4}$       & $1$                                   \\
+        CHSH & $2$     & $\sfrac{3}{4}$       & $\cos^2(\sfrac{\pi}{8}) \approx 0.85$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}

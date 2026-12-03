@@ -1,0 +1,593 @@
+% In this lecture, we analyse the \emph{CHSH game}. Classical players win with probability at most
+% $\sfrac{3}{4}$, and players who share an entangled bit win with probability
+% $\cos^2(\sfrac{\pi}{8}) \approx 0.85$. In physics the classical bound is \emph{Bell's inequality}
+% $\abs{S} \leq 2$, and \emph{Tsirelson's bound} $\abs{S} \leq 2\sqrt{2}$ says that no quantum
+% strategy does better.
+
+\section{The CHSH Game}
+
+In the CHSH game (\cref{def:chsh-1119}) the referee sends a bit $r$ to Alice and a bit $s$ to Bob.
+Each of the four pairs $rs \in \set{00, 01, 10, 11}$ has probability $\sfrac{1}{4}$. Alice answers
+with a bit $a$ and Bob with a bit $b$, and they cannot communicate (\cref{fig:chsh-1124}). They win
+if
+\[a \oplus b = r \wedge s.\]
+Now $r \wedge s = 1$ only for $r = s = 1$. So if $r \wedge s = 0$ they need $a = b$, and if
+$r \wedge s = 1$ they need $a \neq b$.
+% Commented out: the same table is in the lecture of November 19 (\cref{ex:chsh-simple-1119}).
+% \begin{center}
+%     \begin{tabular}{cccc}
+%         \toprule
+%         $rs$ & Probability    & $r \wedge s$ & They win if \\ \midrule
+%         $00$ & $\sfrac{1}{4}$ & $0$          & $a = b$     \\
+%         $01$ & $\sfrac{1}{4}$ & $0$          & $a = b$     \\
+%         $10$ & $\sfrac{1}{4}$ & $0$          & $a = b$     \\
+%         $11$ & $\sfrac{1}{4}$ & $1$          & $a \neq b$  \\ \bottomrule
+%     \end{tabular}
+% \end{center}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[every node/.style={font=\small}, >=Stealth,
+            player/.style={draw, ellipse, minimum width=1.7cm, minimum height=0.8cm}]
+        \node[player] (A) at (-3.6,2.3) {Alice};
+        \node[player] (B) at (3.6,2.3) {Bob};
+        \node[player] (R) at (0,0) {Referee};
+        \node[draw, inner sep=4pt] (S) at (0,2.3)
+        {$\ket{\psi} = \frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right)$};
+        \draw[dotted, thick] (A) -- (S);
+        \draw[dotted, thick] (S) -- (B);
+        % questions and answers
+        \draw[->] (R.165) -- node[below left=-2pt] {$r$} (A.245);
+        \draw[->] (A.295) -- node[above right=-2pt] {$a$} (R.125);
+        \draw[->] (R.15) -- node[below right=-2pt] {$s$} (B.295);
+        \draw[->] (B.245) -- node[above left=-2pt] {$b$} (R.55);
+        % no communication
+        \draw[dashed] (A.north) to[bend left=22] coordinate[midway] (X) (B.north);
+        \node at (X) {\Large $\times$};
+        \node[above=5pt] at (X) {no communication};
+    \end{tikzpicture}
+    \caption{The CHSH game. The referee sends $r$ to Alice and $s$ to Bob, and they answer $a$ and
+        $b$. In a quantum strategy they share the state $\ket{\psi}$.}
+    \label{fig:chsh-1124}
+\end{figure}
+
+\section{Classical Strategies}
+
+A deterministic strategy (\cref{def:nonlocal-1119}) consists of four bits: Alice answers $a_r$ to
+the question $r$, and Bob answers $b_s$ to the question $s$.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:chsh-classical-1124}\label{thm:chsh-classical-1124}
+    Show that the best classical strategy wins the CHSH game with probability
+    \[\prob[\text{class}]{\text{win}} = \frac{3}{4} = 0.75.\]
+    So no classical strategy wins with a larger probability, and the strategy
+    $a_0 = a_1 = b_0 = b_1 = 0$ wins with probability $\sfrac{3}{4}$.
+\end{exercise}
+\tcblower
+\begin{proof}
+    \emph{Deterministic strategies.} The strategy wins on the pairs $00$, $01$, $10$ and $11$ if
+    \begin{align*}
+        a_0 \oplus b_0 & = 0, & a_0 \oplus b_1 & = 0, & a_1 \oplus b_0 & = 0, & a_1 \oplus b_1 & = 1.
+    \end{align*}
+    Suppose that the first three equations hold. In their XOR the bits $a_0$ and $b_0$ appear twice
+    and cancel, so
+    \[0 = (a_0 \oplus b_0) \oplus (a_0 \oplus b_1) \oplus (a_1 \oplus b_0) = a_1 \oplus b_1,\]
+    and the fourth equation fails. So every deterministic strategy loses on at least one of the four
+    pairs. Each pair has probability $\sfrac{1}{4}$, so the strategy wins with probability at most
+    $\sfrac{3}{4}$.
+
+    \emph{A strategy that wins with probability $\sfrac{3}{4}$.} If
+    $a_0 = a_1 = b_0 = b_1 = 0$, then $a \oplus b = 0$ for every pair. This wins on $00$, $01$ and
+    $10$ and loses on $11$.
+
+    \emph{Randomized strategies.} By \cref{lem:deterministic-1119} a randomized classical strategy
+    wins with probability at most that of the best deterministic strategy, which is $\sfrac{3}{4}$.
+\end{proof}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:two-strategies-1124}
+    Find the winning probability of the deterministic strategies (i) $a = r$, $b = s$ and
+    (ii) $a = r$, $b = 0$. Is there a deterministic strategy that wins on $r = s = 1$ and on two
+    more pairs?
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    For (i) the answers satisfy $a \oplus b = r \oplus s$, and for (ii) they satisfy
+    $a \oplus b = r$. We compare with the needed value $r \wedge s$:
+    \begin{center}
+        \begin{tabular}{cccc}
+            \toprule
+            $rs$ & Needed $a \oplus b$ & (i) $a \oplus b = r \oplus s$ & (ii) $a \oplus b = r$ \\
+            \midrule
+            $00$ & $0$                 & $0$, win                      & $0$, win              \\
+            $01$ & $0$                 & $1$, lose                     & $0$, win              \\
+            $10$ & $0$                 & $1$, lose                     & $1$, lose             \\
+            $11$ & $1$                 & $0$, lose                     & $1$, win              \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    So (i) wins with probability $\sfrac{1}{4}$ and (ii) wins with probability $\sfrac{3}{4}$.
+    Strategy (ii) answers the last question: it wins on $11$, $00$ and $01$ and loses only on $10$.
+    By \cref{ex:chsh-classical-1124} no strategy wins on all four pairs.
+\end{wsolution}
+\end{exercisebox}
+
+\section{A Quantum Strategy}
+
+Now Alice and Bob share one entangled bit before the game starts, the Bell state
+\[\ket{\psi} = \frac{1}{\sqrt{2}}\left(\ket{00} + \ket{11}\right)\]
+of \cref{ex:bell-0915}. The first qubit is Alice's and the second is Bob's. With it they win with
+probability
+\[\prob[\text{quant}]{\text{win}} = \cos^2\left(\frac{\pi}{8}\right) \approx 0.85\]
+(\cref{ex:chsh-quantum-1124}).
+
+\paragraph{Rules for tensor products.} \Cref{eq:mixed-0915} and its proof hold for matrices $A$,
+$B$ of any sizes for which the products are defined. Applying it twice shows that
+$(A \otimes B)(C \otimes D)$ and $AC \otimes BD$ agree on every basis vector
+$\ket{x} \otimes \ket{y}$. By \cref{def:tensor-0915} the block $(i,j)$ of $A \otimes B$ is
+$a_{ij} B$, so the block $(j,i)$ of its conjugate transpose is $\overline{a_{ij}} B^\dagger$. So
+\begin{equation}\label{eq:tensor-rules-1124}
+    (A \otimes B)(C \otimes D) = AC \otimes BD,
+    \qquad
+    (A \otimes B)^\dagger = A^\dagger \otimes B^\dagger.
+\end{equation}
+In particular $\left(\ket{u} \otimes \ket{v}\right)^\dagger = \bra{u} \otimes \bra{v}$ and
+\begin{equation}\label{eq:tensor-inner-1124}
+    \left(\bra{u} \otimes \bra{v}\right)\left(\ket{x} \otimes \ket{y}\right)
+    = \braket{u}{x} \braket{v}{y}.
+\end{equation}
+
+\begin{definition}[Measuring at an Angle]\label{def:basis-1124}
+    For a real number $\theta$ we define the two vectors
+    \[\ket{\phi_0(\theta)} = \cos\theta \ket{0} + \sin\theta \ket{1},
+        \qquad
+        \ket{\phi_1(\theta)} = -\sin\theta \ket{0} + \cos\theta \ket{1}.\]
+    \textbf{Measuring a qubit at angle $\theta$} is measuring it in this basis: if the qubit is in
+    the state $\ket{\chi}$, the outcome is $c \in \set{0,1}$ with probability
+    $\abs{\braket{\phi_c(\theta)}{\chi}}^2$. If Alice measures the first qubit of a two-qubit state
+    $\ket{\psi}$ at angle $\alpha$ and Bob measures the second qubit at angle $\beta$, the outcomes
+    are $a$ and $b$ with probability
+    \[\abs{\left(\bra{\phi_a(\alpha)} \otimes \bra{\phi_b(\beta)}\right) \ket{\psi}}^2.\]
+\end{definition}
+
+The angle $0$ is the computational basis: $\ket{\phi_0(0)} = \ket{0}$ and
+$\ket{\phi_1(0)} = \ket{1}$. The angle $\sfrac{\pi}{4}$ gives
+$\ket{\phi_0(\sfrac{\pi}{4})} = \frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$ and
+$\ket{\phi_1(\sfrac{\pi}{4})} = \frac{1}{\sqrt{2}}(-\ket{0} + \ket{1})$.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:basis-1124}
+    Show that $\ket{\phi_0(\theta)}$ and $\ket{\phi_1(\theta)}$ are orthonormal. For
+    $\ket{\chi} = x \ket{0} + y \ket{1}$ compute $\braket{\phi_0(\theta)}{\chi}$ and
+    $\braket{\phi_1(\theta)}{\chi}$, and check that the two outcome probabilities add up to $1$.
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    \leavevmode
+    \begin{enumerate}
+        \item \emph{Orthonormal.} All amplitudes are real, so
+              $\braket{\phi_0(\theta)}{\phi_0(\theta)} = \cos^2\theta + \sin^2\theta = 1$,
+              $\braket{\phi_1(\theta)}{\phi_1(\theta)} = \sin^2\theta + \cos^2\theta = 1$ and
+              $\braket{\phi_0(\theta)}{\phi_1(\theta)}
+                  = -\cos\theta\sin\theta + \sin\theta\cos\theta = 0$.
+        \item \emph{The amplitudes.} Since $\braket{0}{0} = \braket{1}{1} = 1$ and
+              $\braket{0}{1} = \braket{1}{0} = 0$,
+              \begin{align*}
+                  \braket{\phi_0(\theta)}{\chi}
+                   & = \left(\cos\theta \bra{0} + \sin\theta \bra{1}\right)
+                  \left(x \ket{0} + y \ket{1}\right)
+                  = x \cos\theta + y \sin\theta,                             \\
+                  \braket{\phi_1(\theta)}{\chi}
+                   & = \left(-\sin\theta \bra{0} + \cos\theta \bra{1}\right)
+                  \left(x \ket{0} + y \ket{1}\right)
+                  = -x \sin\theta + y \cos\theta.
+              \end{align*}
+        \item \emph{The probabilities.} With $c = \cos\theta$ and $s = \sin\theta$,
+              \begin{align*}
+                  \abs{x c + y s}^2
+                   & = \abs{x}^2 c^2 + \abs{y}^2 s^2
+                  + 2 c s \operatorname{Re}\left(x \overline{y}\right), \\
+                  \abs{-x s + y c}^2
+                   & = \abs{x}^2 s^2 + \abs{y}^2 c^2
+                  - 2 c s \operatorname{Re}\left(x \overline{y}\right).
+              \end{align*}
+              The sum is $\left(\abs{x}^2 + \abs{y}^2\right)\left(c^2 + s^2\right) = 1$.
+    \end{enumerate}
+    For example, the state $\ket{0}$ measured at angle $\theta$ gives $0$ with probability
+    $\cos^2\theta$ and $1$ with probability $\sin^2\theta$.
+\end{wsolution}
+\end{exercisebox}
+
+\paragraph{The measurement as a circuit.} Let
+$R_\theta = \left(\begin{smallmatrix} \cos\theta & \sin\theta \\
+        -\sin\theta & \cos\theta \end{smallmatrix}\right)$,
+the matrix with the rows $\bra{\phi_0(\theta)}$ and $\bra{\phi_1(\theta)}$. By \cref{ex:basis-1124},
+\[R_\theta \ket{\phi_0(\theta)} = \ket{0}, \qquad R_\theta \ket{\phi_1(\theta)} = \ket{1},\]
+and $R_\theta^\dagger R_\theta = I$ since $\cos^2\theta + \sin^2\theta = 1$, so $R_\theta$ is
+unitary. Since $\bra{c} R_\theta = \bra{\phi_c(\theta)}$, applying the gate $R_\theta$ and then
+measuring in the computational basis gives $c$ with probability
+$\abs{\bra{c} R_\theta \ket{\chi}}^2 = \abs{\braket{\phi_c(\theta)}{\chi}}^2$
+(\cref{def:qubit-0915}). So this circuit measures at angle $\theta$. For two qubits, Alice applies
+$R_\alpha$ and Bob applies $R_\beta$, and by \cref{eq:tensor-rules-1124} the amplitude of
+$\ket{ab}$ is
+\[\left(\bra{a} \otimes \bra{b}\right)\left(R_\alpha \otimes R_\beta\right)\ket{\psi}
+    = \left(\bra{\phi_a(\alpha)} \otimes \bra{\phi_b(\beta)}\right)\ket{\psi}.\]
+
+\paragraph{The strategy.} Alice measures her qubit of $\ket{\psi}$ at an angle that depends on her
+question, Bob measures his qubit at an angle that depends on his question, and each of them
+answers with the outcome (\cref{fig:angles-1124}):
+\begin{center}
+    \begin{tabular}{llcll}
+        \toprule
+        Alice   & angle                     & \qquad & Bob     & angle                      \\ \midrule
+        $r = 0$ & $\theta = 0$              &        & $s = 0$ & $\theta = \sfrac{\pi}{8}$  \\
+        $r = 1$ & $\theta = \sfrac{\pi}{4}$ &        & $s = 1$ & $\theta = -\sfrac{\pi}{8}$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[scale=0.95, every node/.style={font=\small}, >=Stealth]
+        \draw[gray] (-3.4,0) -- (0,0);
+        \draw[gray] (0,-1.7) -- (0,0);
+        % Alice: solid
+        \draw[->, very thick] (0,0) -- (0:3.7) node[right] {$\ket{\phi_0(0)} = \ket{0}$};
+        \draw[->, very thick] (0,0) -- (90:3.7) node[above] {$\ket{\phi_1(0)} = \ket{1}$};
+        \draw[->, very thick] (0,0) -- (45:3.7)
+        node[above right=-3pt] {$\ket{\phi_0(\sfrac{\pi}{4})}$};
+        \draw[->, very thick] (0,0) -- (135:3.7)
+        node[above left=-3pt] {$\ket{\phi_1(\sfrac{\pi}{4})}$};
+        % Bob: dashed
+        \draw[->, thick, dashed] (0,0) -- (22.5:3.7) node[right] {$\ket{\phi_0(\sfrac{\pi}{8})}$};
+        \draw[->, thick, dashed] (0,0) -- (-22.5:3.7) node[right] {$\ket{\phi_0(-\sfrac{\pi}{8})}$};
+        \draw[->, thick, dashed] (0,0) -- (67.5:3.7)
+        node[above right=-3pt] {$\ket{\phi_1(-\sfrac{\pi}{8})}$};
+        \draw[->, thick, dashed] (0,0) -- (112.5:3.7)
+        node[above left=-3pt] {$\ket{\phi_1(\sfrac{\pi}{8})}$};
+        % angles
+        \draw (1.7,0) arc (0:22.5:1.7);
+        \node at (11.25:2.1) {$\sfrac{\pi}{8}$};
+        \draw (1.7,0) arc (0:-22.5:1.7);
+        \node at (-11.25:2.1) {$\sfrac{\pi}{8}$};
+        \draw (22.5:2.6) arc (22.5:45:2.6);
+        \node at (33.75:3.0) {$\sfrac{\pi}{8}$};
+        % legend
+        \draw[->, very thick] (-4.6,-0.9) -- (-3.7,-0.9) node[right] {Alice};
+        \draw[->, thick, dashed] (-4.6,-1.45) -- (-3.7,-1.45) node[right] {Bob};
+    \end{tikzpicture}
+    \caption{The measurement directions. Alice measures at angle $0$ for $r = 0$ and at angle
+        $\sfrac{\pi}{4}$ for $r = 1$. Bob measures at angle $\sfrac{\pi}{8}$ for $s = 0$ and at angle
+        $-\sfrac{\pi}{8}$ for $s = 1$. The directions $\ket{\phi_0}$ of Alice and Bob make the angle
+        $\sfrac{\pi}{8}$, except for $r = s = 1$, where they make the angle $\sfrac{3\pi}{8}$.}
+    \label{fig:angles-1124}
+\end{figure}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:agree-1124}
+    Alice measures her qubit of $\ket{\psi} = \frac{1}{\sqrt{2}}(\ket{00} + \ket{11})$ at angle
+    $\alpha$ and Bob measures his qubit at angle $\beta$, with outcomes $a$ and $b$. Show that
+    \[\prob{a = b = 0} = \prob{a = b = 1} = \frac{1}{2}\cos^2(\alpha - \beta),\]
+    and so
+    \[\prob{a = b} = \cos^2(\alpha - \beta), \qquad \prob{a \neq b} = \sin^2(\alpha - \beta).\]
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    By \cref{def:basis-1124} the probability of the outcomes $a$, $b$ is the squared absolute value
+    of the amplitude $\left(\bra{\phi_a(\alpha)} \otimes \bra{\phi_b(\beta)}\right)\ket{\psi}$. By
+    \cref{eq:tensor-inner-1124} with $\ket{00} = \ket{0} \otimes \ket{0}$ and
+    $\ket{11} = \ket{1} \otimes \ket{1}$, this amplitude is
+    \[\frac{1}{\sqrt{2}}\left(\braket{\phi_a(\alpha)}{0}\braket{\phi_b(\beta)}{0}
+        + \braket{\phi_a(\alpha)}{1}\braket{\phi_b(\beta)}{1}\right),\]
+    where $\braket{\phi_0(\theta)}{0} = \cos\theta$, $\braket{\phi_0(\theta)}{1} = \sin\theta$,
+    $\braket{\phi_1(\theta)}{0} = -\sin\theta$ and $\braket{\phi_1(\theta)}{1} = \cos\theta$.
+    \begin{enumerate}
+        \item $a = b = 0$:
+              $\frac{1}{\sqrt{2}}\left(\cos\alpha\cos\beta + \sin\alpha\sin\beta\right)
+                  = \frac{1}{\sqrt{2}}\cos(\alpha - \beta)$.
+        \item $a = b = 1$:
+              $\frac{1}{\sqrt{2}}\left(\sin\alpha\sin\beta + \cos\alpha\cos\beta\right)
+                  = \frac{1}{\sqrt{2}}\cos(\alpha - \beta)$.
+        \item $a = 0$, $b = 1$:
+              $\frac{1}{\sqrt{2}}\left(-\cos\alpha\sin\beta + \sin\alpha\cos\beta\right)
+                  = \frac{1}{\sqrt{2}}\sin(\alpha - \beta)$.
+        \item $a = 1$, $b = 0$:
+              $\frac{1}{\sqrt{2}}\left(-\sin\alpha\cos\beta + \cos\alpha\sin\beta\right)
+                  = -\frac{1}{\sqrt{2}}\sin(\alpha - \beta)$.
+    \end{enumerate}
+    Squaring gives $\prob{a = b = 0} = \prob{a = b = 1} = \frac{1}{2}\cos^2(\alpha - \beta)$ and
+    $\prob{a = 0, b = 1} = \prob{a = 1, b = 0} = \frac{1}{2}\sin^2(\alpha - \beta)$. So
+    $\prob{a = b} = \cos^2(\alpha - \beta)$ and $\prob{a \neq b} = \sin^2(\alpha - \beta)$, and the
+    four probabilities add up to $1$.
+\end{wsolution}
+\end{exercisebox}
+
+So the answers agree with high probability when the two directions are close, and the
+probabilities depend only on the difference of the angles.
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:chsh-quantum-1124}\label{thm:chsh-quantum-1124}
+    Show that with this strategy Alice and Bob win with probability
+    \[\prob[\text{quant}]{\text{win}} = \cos^2\left(\frac{\pi}{8}\right)
+        = \frac{1}{2} + \frac{1}{2\sqrt{2}} \approx 0.85\]
+    for each of the four question pairs, and so in the game.
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    Let $\alpha$ be Alice's angle and $\beta$ Bob's angle. By \cref{ex:agree-1124}:
+    \begin{center}
+        \begin{tabular}{cccccc}
+            \toprule
+            $rs$ & $\alpha$         & $\beta$           & $\alpha - \beta$  & They win if
+                 & Probability                                        \\ \midrule
+            $00$ & $0$              & $\sfrac{\pi}{8}$  & $-\sfrac{\pi}{8}$ & $a = b$
+                 & $\cos^2(-\sfrac{\pi}{8}) = \cos^2(\sfrac{\pi}{8})$ \\
+            $01$ & $0$              & $-\sfrac{\pi}{8}$ & $\sfrac{\pi}{8}$  & $a = b$
+                 & $\cos^2(\sfrac{\pi}{8})$                           \\
+            $10$ & $\sfrac{\pi}{4}$ & $\sfrac{\pi}{8}$  & $\sfrac{\pi}{8}$  & $a = b$
+                 & $\cos^2(\sfrac{\pi}{8})$                           \\
+            $11$ & $\sfrac{\pi}{4}$ & $-\sfrac{\pi}{8}$ & $\sfrac{3\pi}{8}$ & $a \neq b$
+                 & $\sin^2(\sfrac{3\pi}{8}) = \cos^2(\sfrac{\pi}{8})$ \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    In the last row,
+    $\sin(\sfrac{3\pi}{8}) = \sin(\sfrac{\pi}{2} - \sfrac{\pi}{8}) = \cos(\sfrac{\pi}{8})$.
+    So they win with probability $\cos^2(\sfrac{\pi}{8})$ on every pair, and the average over the
+    four pairs is the same. By the double angle formula $\cos^2 x = \frac{1}{2}(1 + \cos 2x)$,
+    \[\cos^2\left(\frac{\pi}{8}\right) = \frac{1}{2}\left(1 + \cos\frac{\pi}{4}\right)
+        = \frac{1}{2} + \frac{1}{2\sqrt{2}} \approx 0.854.\]
+\end{wsolution}
+\end{exercisebox}
+
+So the quantum strategy wins more often than every classical strategy
+(\cref{ex:chsh-classical-1124}, \cref{fig:compare-1124}). No quantum strategy does better: this is
+Tsirelson's bound (\cref{ex:tsirelson-1124}).
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[every node/.style={font=\small}, xscale=1.5, yscale=2.6]
+        \draw[->] (0,0) -- (4.5,0) node[right] {$rs$};
+        \draw[->] (0,0) -- (0,1.25);
+        \node[above] at (0.2,1.25) {probability of winning on $rs$};
+        \foreach \y/\lab in {0/0, 0.5/\sfrac{1}{2}, 1/1} {
+                \draw (0.04,\y) -- (-0.04,\y) node[left] {$\lab$};
+            }
+        \foreach \x/\lab/\c in {0.7/00/1, 1.7/01/1, 2.7/10/1, 3.7/11/0} {
+                \draw[fill=gray!45] (\x-0.3,0) rectangle (\x,\c);
+                \draw[pattern=north east lines] (\x,0) rectangle (\x+0.3,0.854);
+                \node[below] at (\x,0) {$\lab$};
+            }
+        \draw[fill=gray!45] (5.0,0.85) rectangle (5.2,0.95);
+        \node[right] at (5.25,0.9) {classical, $a = b = 0$: average $0.75$};
+        \draw[pattern=north east lines] (5.0,0.55) rectangle (5.2,0.65);
+        \node[right] at (5.25,0.6) {quantum: average $\approx 0.854$};
+    \end{tikzpicture}
+    \caption{The probability of winning on each question pair. The classical strategy wins on
+        three pairs and never on $11$. The quantum strategy wins with probability
+        $\cos^2(\sfrac{\pi}{8})$ on every pair.}
+    \label{fig:compare-1124}
+\end{figure}
+
+\FloatBarrier
+\section{Bell's Inequality and Tsirelson's Bound}\label{sec:bell-1124}
+
+\subsection{Hidden Variables and the CHSH Inequality}
+
+In physics the game is an experiment (\cref{fig:bell-1124}). A source sends one particle to Alice
+and one to Bob. Alice chooses one of two actions (measurements) $A_0$, $A_1$ and Bob chooses one
+of $B_0$, $B_1$. Every outcome is $+1$ or $-1$, for example a spin. We write $A_i$ and $B_j$ also
+for the outcomes, and $E(A_i B_j)$ for the \emph{expected correlation}: the expected value of the
+product of the two outcomes when Alice chooses $A_i$ and Bob chooses $B_j$.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[every node/.style={font=\small}, >=Stealth,
+            lab/.style={draw, minimum width=2.6cm, minimum height=1cm, align=center}]
+        \node[draw, circle, inner sep=2pt, align=center] (S) at (0,0) {source\\ $\lambda$};
+        \node[lab] (A) at (-4.6,0) {Alice\\ $A_0$ or $A_1$};
+        \node[lab] (B) at (4.6,0) {Bob\\ $B_0$ or $B_1$};
+        \draw[->] (S) -- node[above] {particle} (A);
+        \draw[->] (S) -- node[above] {particle} (B);
+        \draw[->] (A.south) -- ++(0,-0.6) node[below] {outcome $\pm 1$};
+        \draw[->] (B.south) -- ++(0,-0.6) node[below] {outcome $\pm 1$};
+    \end{tikzpicture}
+    \caption{The experiment behind Bell's inequality.}
+    \label{fig:bell-1124}
+\end{figure}
+
+\paragraph{Hidden variables.} In a classical description the particles carry a \emph{hidden
+variable} $\lambda$, chosen at random at the source, that fixes all outcomes:
+\[A_i = A_i(\lambda), \qquad B_j = B_j(\lambda), \qquad
+    A_0(\lambda), A_1(\lambda), B_0(\lambda), B_1(\lambda) \in [-1, 1].\]
+Alice's outcome does not depend on Bob's choice, Bob's outcome does not depend on Alice's choice,
+and $\lambda$ does not depend on the choices. Then
+$E(A_i B_j) = \expectation{A_i(\lambda) B_j(\lambda)}$. The CHSH expression is
+\[S = E(A_0 B_0) + E(A_1 B_0) + E(A_0 B_1) - E(A_1 B_1).\]
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:bell-1124}\label{thm:bell-1124}
+    Show Bell's inequality (the CHSH inequality): in every hidden variable model,
+    \[\abs{S} \leq 2.\]
+\end{exercise}
+\tcblower
+\begin{proof}
+    \leavevmode
+    \begin{enumerate}
+        \item Fix $\lambda$ and write $A_i$, $B_j$ for $A_i(\lambda)$, $B_j(\lambda)$. Let
+              \[S(\lambda) = A_0 B_0 + A_0 B_1 + A_1 B_0 - A_1 B_1
+                  = A_0 \left(B_0 + B_1\right) + A_1 \left(B_0 - B_1\right).\]
+        \item Since $\abs{A_0} \leq 1$ and $\abs{A_1} \leq 1$,
+              $\abs{S(\lambda)} \leq \abs{B_0 + B_1} + \abs{B_0 - B_1}$.
+        \item For real numbers $x$, $y$ we have $\abs{x + y} + \abs{x - y} = 2\max(\abs{x}, \abs{y})$.
+              Both sides stay the same if $x$ is replaced by $-x$, if $y$ is replaced by $-y$, or if
+              $x$ and $y$ are exchanged, so we may assume $x \geq y \geq 0$. Then the left-hand
+              side is $(x + y) + (x - y) = 2x$. So
+              $\abs{S(\lambda)} \leq 2\max(\abs{B_0}, \abs{B_1}) \leq 2$.
+        \item By linearity of expectation (\cref{thm:linearity-0827}; its proof works for random
+              variables with finitely many values, also negative ones),
+              $S = \expectation{S(\lambda)}$. Since $-2 \leq S(\lambda) \leq 2$ for every
+              $\lambda$, also $-2 \leq S \leq 2$. \qedhere
+    \end{enumerate}
+\end{proof}
+\end{exercisebox}
+
+If all outcomes are $\pm 1$, one of $B_0 + B_1$ and $B_0 - B_1$ is $0$ and the other is $\pm 2$, so
+$S(\lambda) = \pm 2$ for every $\lambda$.
+
+\subsection{The Game and the Value of \texorpdfstring{$S$}{S}}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:game-s-1124}
+    In the CHSH game let the players report the signs $A_r = (-1)^a$ and $B_s = (-1)^b$ in place
+    of the bits $a$ and $b$. Show that $E(A_r B_s) = \prob{a = b} - \prob{a \neq b}$ for the
+    questions $r$, $s$, and that
+    \[\prob{\text{win}} = \frac{1}{2} + \frac{S}{8}.\]
+    What is $S$ for the quantum strategy of \cref{ex:chsh-quantum-1124}?
+\end{exercise}
+\tcblower
+\begin{wsolution}
+    \leavevmode
+    \begin{enumerate}
+        \item The product $A_r B_s = (-1)^{a + b}$ is $+1$ if $a = b$ and $-1$ if $a \neq b$. So for
+              the questions $r$, $s$,
+              $E_{rs} := E(A_r B_s) = \prob{a = b} - \prob{a \neq b}$. Since
+              $\prob{a = b} + \prob{a \neq b} = 1$,
+              \[\prob{a = b} = \frac{1 + E_{rs}}{2}, \qquad \prob{a \neq b} = \frac{1 - E_{rs}}{2}.\]
+        \item The players win if $a = b$ for $rs \in \set{00, 01, 10}$ and if $a \neq b$ for
+              $rs = 11$. Each pair has probability $\sfrac{1}{4}$, so
+              \begin{align*}
+                  \prob{\text{win}} & = \frac{1}{4}\left(\frac{1 + E_{00}}{2} + \frac{1 + E_{01}}{2}
+                  + \frac{1 + E_{10}}{2} + \frac{1 - E_{11}}{2}\right)              \\
+                                    & = \frac{1}{2} + \frac{E_{00} + E_{01} + E_{10} - E_{11}}{8}
+                  = \frac{1}{2} + \frac{S}{8}.
+              \end{align*}
+        \item \emph{Classical players.} A classical strategy is a hidden variable model:
+              $\lambda$ is the value of the random bits, and for a fixed $\lambda$ the sign of
+              each player is a function of that player's question
+              (\cref{lem:deterministic-1119}). So Bell's inequality $S \leq 2$
+              (\cref{ex:bell-1124}) gives
+              $\prob{\text{win}} \leq \frac{1}{2} + \frac{2}{8} = \frac{3}{4}$, the bound of
+              \cref{ex:chsh-classical-1124}.
+        \item \emph{The quantum strategy.} By \cref{ex:agree-1124},
+              $E_{rs} = \cos^2(\alpha - \beta) - \sin^2(\alpha - \beta)
+                  = \cos\left(2(\alpha - \beta)\right)$.
+              With the angles of the table in \cref{ex:chsh-quantum-1124},
+              $E_{00} = E_{01} = E_{10} = \cos(\sfrac{\pi}{4}) = \sfrac{1}{\sqrt{2}}$ and
+              $E_{11} = \cos(\sfrac{3\pi}{4}) = -\sfrac{1}{\sqrt{2}}$. So
+              \[S = \frac{4}{\sqrt{2}} = 2\sqrt{2} \approx 2.83,
+                  \qquad
+                  \prob{\text{win}} = \frac{1}{2} + \frac{2\sqrt{2}}{8}
+                  = \frac{1}{2} + \frac{1}{2\sqrt{2}}
+                  = \cos^2\left(\frac{\pi}{8}\right).\]
+    \end{enumerate}
+    So $S = 2\sqrt{2} > 2$: the quantum strategy violates Bell's inequality, and no hidden variable
+    model gives the outcomes of these measurements on the entangled state $\ket{\psi}$.
+\end{wsolution}
+\end{exercisebox}
+
+\subsection{Tsirelson's Bound}
+
+\paragraph{Observables.} Suppose that a player measures in an orthonormal basis $\ket{e_0}$,
+$\ket{e_1}$ and reports $+1$ for the outcome $e_0$ and $-1$ for the outcome $e_1$. The
+\emph{observable} of this measurement is the matrix
+\[A = \ket{e_0}\bra{e_0} - \ket{e_1}\bra{e_1}.\]
+It is \emph{Hermitian}: $A^\dagger = A$. Since the basis is orthonormal,
+$A \ket{e_0} = \ket{e_0}$ and $A \ket{e_1} = -\ket{e_1}$. So $A^2$ fixes both basis vectors, and
+$A^\dagger A = A^2 = I$: the matrix $A$ is unitary. The same holds if the player has several
+qubits, measures them in an orthonormal basis $\ket{e_k}$ and reports a sign
+$\sigma_k \in \set{+1, -1}$ for the outcome $k$: then $A = \sum_k \sigma_k \ket{e_k}\bra{e_k}$.
+
+Let Alice measure $A = \ket{e_0}\bra{e_0} - \ket{e_1}\bra{e_1}$ on her qubit and Bob measure
+$B = \ket{f_0}\bra{f_0} - \ket{f_1}\bra{f_1}$ on his qubit of a state $\ket{\psi}$. As in
+\cref{def:basis-1124} the outcomes $e_a$, $f_b$ have probability
+$\abs{\left(\bra{e_a} \otimes \bra{f_b}\right)\ket{\psi}}^2$, and by \cref{eq:tensor-rules-1124}
+\[\abs{\left(\bra{e_a} \otimes \bra{f_b}\right)\ket{\psi}}^2
+    = \bra{\psi}\left(\ket{e_a}\bra{e_a} \otimes \ket{f_b}\bra{f_b}\right)\ket{\psi}.\]
+The product of the two reported signs is $(-1)^{a+b}$, and the tensor product is linear in each
+factor. So the expected correlation is
+\begin{equation}\label{eq:observable-1124}
+    E(AB) = \sum_{a, b \in \set{0,1}} (-1)^{a} (-1)^{b}\,
+    \bra{\psi}\left(\ket{e_a}\bra{e_a} \otimes \ket{f_b}\bra{f_b}\right)\ket{\psi}
+    = \bra{\psi} A \otimes B \ket{\psi}.
+\end{equation}
+For measurements of several qubits the same computation works; we use it without writing it out.
+
+\needspace{8\baselineskip} % keep the claim and its proof on one page
+\begin{claim}[Cauchy--Schwarz for a Unit Vector]\label{lem:cs-1124}
+    Let $\ket{u}$ be a unit vector and $\ket{w}$ a vector of the same dimension. Then
+    $\abs{\braket{u}{w}} \leq \norm{\ket{w}}$.
+\end{claim}
+
+\begin{proof}
+    Let $c = \braket{u}{w}$, so that $\braket{w}{u} = \overline{c}$. Then
+    \[0 \leq \norm{\ket{w} - c\ket{u}}^2
+        = \braket{w}{w} - c\braket{w}{u} - \overline{c}\braket{u}{w} + \abs{c}^2\braket{u}{u}
+        = \norm{\ket{w}}^2 - \abs{c}^2,\]
+    so $\abs{c} \leq \norm{\ket{w}}$.
+\end{proof}
+
+\begin{exercisebox}
+\begin{exercise}\label{ex:tsirelson-1124}\label{thm:tsirelson-1124}
+    Show Tsirelson's bound. Let $A_0$, $A_1$ be matrices on Alice's qubits and $B_0$, $B_1$
+    matrices on Bob's qubits, all of them Hermitian and unitary, and let $\ket{\psi}$ be a state of
+    all the qubits. Then
+    \[S = \bra{\psi}\left(A_0 \otimes B_0 + A_0 \otimes B_1 + A_1 \otimes B_0
+        - A_1 \otimes B_1\right)\ket{\psi}\]
+    satisfies $\abs{S} \leq 2\sqrt{2}$.
+\end{exercise}
+\tcblower
+\begin{proof}
+    \leavevmode
+    \begin{enumerate}
+        \item By \cref{eq:tensor-rules-1124},
+              $A_i \otimes B_j = \left(A_i \otimes I\right)\left(I \otimes B_j\right)$, and the
+              matrices $A_i \otimes I$ and $I \otimes B_j$ are Hermitian and unitary: for example
+              $\left(A_i \otimes I\right)^\dagger = A_i^\dagger \otimes I = A_i \otimes I$ and
+              $\left(A_i \otimes I\right)^\dagger\left(A_i \otimes I\right)
+                  = A_i^\dagger A_i \otimes I = I$.
+        \item Let $\ket{w_j} = \left(I \otimes B_j\right)\ket{\psi}$ and
+              $\ket{u_i} = \left(A_i \otimes I\right)\ket{\psi}$. Unitary matrices preserve the norm
+              (\cref{thm:unitary-0915}), so these are unit vectors. Since $A_i \otimes I$ is
+              Hermitian, $\bra{\psi}\left(A_i \otimes I\right) = \bra{u_i}$. So
+              \[S = \bra{u_0}\left(\ket{w_0} + \ket{w_1}\right)
+                  + \bra{u_1}\left(\ket{w_0} - \ket{w_1}\right).\]
+        \item By \cref{lem:cs-1124},
+              $\abs{S} \leq \norm{\ket{w_0} + \ket{w_1}} + \norm{\ket{w_0} - \ket{w_1}}$
+              (with $\abs{z_1 + z_2} \leq \abs{z_1} + \abs{z_2}$ for the two terms).
+        \item Let $x = \operatorname{Re}\braket{w_0}{w_1}$. Then
+              \[\norm{\ket{w_0} \pm \ket{w_1}}^2
+                  = \braket{w_0}{w_0} + \braket{w_1}{w_1}
+                  \pm \left(\braket{w_0}{w_1} + \braket{w_1}{w_0}\right) = 2 \pm 2x,\]
+              and $\abs{x} \leq \abs{\braket{w_0}{w_1}} \leq 1$ by \cref{lem:cs-1124}.
+        \item So $\abs{S} \leq \sqrt{2 + 2x} + \sqrt{2 - 2x}$, and
+              \[\left(\sqrt{2 + 2x} + \sqrt{2 - 2x}\right)^2
+                  = 4 + 2\sqrt{4 - 4x^2} = 4 + 4\sqrt{1 - x^2} \leq 8.\]
+              So $\abs{S} \leq \sqrt{8} = 2\sqrt{2}$. \qedhere
+    \end{enumerate}
+\end{proof}
+\end{exercisebox}
+
+Every quantum strategy of \cref{def:nonlocal-1119} is of this form: applying a gate $V$ to the
+qubits, measuring in the computational basis and answering a bit for each outcome $k$ is a
+measurement in the orthonormal basis $V^\dagger\ket{k}$ with a sign for each outcome. Consider a
+quantum strategy for the CHSH game in which Alice measures the observable $A_r$ on her
+qubits for the question $r$, Bob measures $B_s$ on his qubits for the question $s$, and they
+report the signs. By \cref{eq:observable-1124} its CHSH expression is the $S$ of
+\cref{ex:tsirelson-1124}, and by \cref{ex:game-s-1124} it wins with probability
+\[\prob{\text{win}} = \frac{1}{2} + \frac{S}{8} \leq \frac{1}{2} + \frac{2\sqrt{2}}{8}
+    = \cos^2\left(\frac{\pi}{8}\right).\]
+So no such strategy beats the strategy of \cref{ex:chsh-quantum-1124}, also if the players share
+more entangled qubits:
+\begin{center}
+    \begin{tabular}{lcc}
+        \toprule
+        Players                       & CHSH expression                       & Winning probability \\
+        \midrule
+        classical (hidden variables)  & $\abs{S} \leq 2$                      & at most
+        $\sfrac{3}{4} = 0.75$                                                                       \\
+        quantum (shared entanglement) & $\abs{S} \leq 2\sqrt{2} \approx 2.83$ & at most
+        $\cos^2(\sfrac{\pi}{8}) \approx 0.854$                                                      \\
+        \bottomrule
+    \end{tabular}
+\end{center}

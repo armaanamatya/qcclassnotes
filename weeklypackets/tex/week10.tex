@@ -1,0 +1,427 @@
+\section{Week 10: Quantum Walks and Search by Walks}\label{sec:week10}
+
+Lectures of October 27 and 29.
+
+\begin{opentable}
+    \openrow{lem:classical-1027}{The classical walk after $t$ steps: mean $0$, variance $t$}
+    \openrow{ex:hitting-1027}{Exercise: $d^2$ expected steps to reach distance $d$}
+    \openrow{ex:nocoin-1027}{Exercise: no unitary walk without a coin}
+    \openrow{def:qwalk-1027}{Quantum walk: coin $C$, shift $S$, step $U = SC$}
+    \openrow{ex:three-1027}{Exercise: three steps of the Hadamard walk}
+    \openrow{ex:symmetric-1027}{Exercise: the coin $Y$ with a symmetric start}
+    \openrow{ex:eigen-1029}{Exercise: the eigenvalues of $P$}
+    \openrow{ex:mixing-1029}{Exercise: $\norm{P^t v - u} \leq (1 - \delta)^t$}
+    \openrow{thm:classical-cost-1029}{Cost of the classical search}
+    \openrow{ex:rounds-1029}{Exercise: number of rounds of the quantum search}
+    \openrow{thm:qcost-1029}{Cost of the quantum walk search}
+    \openrow{ex:ed-cost-1029}{Exercise: element distinctness with $\bigO{n^{2/3}}$ queries}
+\end{opentable}
+
+\subsection{The Walk on the Line}
+
+The classical walk has $\prob{X_t = n} = \binom{t}{(t+n)/2} \big/ 2^t$ and variance $t$, and from
+position $i$ it needs $d^2 - i^2$ expected steps to reach $d$ or $-d$. One step of the quantum walk
+is the coin on the second register, then the shift $S\ket{n,0} = \ket{n-1,0}$,
+$S\ket{n,1} = \ket{n+1,1}$. With the Hadamard coin,
+\[U\ket{n,0} = \tfrac{1}{\sqrt{2}}\left(\ket{n-1,0} + \ket{n+1,1}\right),
+    \qquad
+    U\ket{n,1} = \tfrac{1}{\sqrt{2}}\left(\ket{n-1,0} - \ket{n+1,1}\right).\]
+To run a walk, apply the coin to every term, collect the terms with the same $\ket{n,q}$, then
+shift. The probability of position $n$ is $\abs{\alpha_{n,0}}^2 + \abs{\alpha_{n,1}}^2$.
+
+\begin{exercisebox}
+\begin{pproblem}[The Hadamard walk from $\ket{0,1}$]\label{pp:w10-start1}
+    The walk with the Hadamard coin starts in $\ket{0,1}$ instead of $\ket{0,0}$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Compute the state and the probability of every position after $1$, $2$ and $3$ steps.
+        \item In which direction does the walk drift? Which amplitudes cancel?
+        \item The coin is now $Y = \frac{1}{\sqrt{2}}\left(\begin{smallmatrix} 1 & i \\ i & 1 \end{smallmatrix}\right)$.
+              Find the probabilities after $3$ steps from $\ket{0,1}$ without a new computation.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:onestep-1027}; \scr{ex:three-1027}; \scr{ex:ycoin-1027}; \scr{ex:symmetric-1027}}
+    (a) Each step is the coin, then the shift.
+    \begin{enumerate}
+        \item \emph{First step.}
+              $\ket{0,1} \xrightarrow{\;C\;} \tfrac{1}{\sqrt{2}}\left(\ket{0,0} - \ket{0,1}\right)
+                  \xrightarrow{\;S\;} \tfrac{1}{\sqrt{2}}\left(\ket{-1,0} - \ket{1,1}\right) = \ket{\psi_1}$.
+              Positions $-1$ and $1$ have probability $\sfrac{1}{2}$ each.
+        \item \emph{Second step.}
+              \begin{align*}
+                  \ket{\psi_1} & \xrightarrow{\;C\;} \tfrac{1}{2}\left(\ket{-1,0} + \ket{-1,1} - \ket{1,0} + \ket{1,1}\right) \\
+                               & \xrightarrow{\;S\;} \tfrac{1}{2}\left(\ket{-2,0} + \ket{0,1} - \ket{0,0} + \ket{2,1}\right) = \ket{\psi_2}.
+              \end{align*}
+              Position $0$ has probability $\sfrac{1}{4} + \sfrac{1}{4} = \sfrac{1}{2}$, and
+              positions $-2$ and $2$ have probability $\sfrac{1}{4}$ each.
+        \item \emph{Third step.} The coin maps $\ket{0,1} - \ket{0,0}$ to
+              $\frac{1}{\sqrt{2}}\left(\ket{0,0} - \ket{0,1} - \ket{0,0} - \ket{0,1}\right) = -\sqrt{2}\,\ket{0,1}$.
+              So
+              \begin{align*}
+                  \ket{\psi_2} & \xrightarrow{\;C\;} \tfrac{1}{2\sqrt{2}}\left(\ket{-2,0} + \ket{-2,1} - 2\ket{0,1} + \ket{2,0} - \ket{2,1}\right) \\
+                               & \xrightarrow{\;S\;} \tfrac{1}{2\sqrt{2}}\left(\ket{-3,0} + \ket{-1,1} - 2\ket{1,1} + \ket{1,0} - \ket{3,1}\right) = \ket{\psi_3}.
+              \end{align*}
+              Position $1$ has probability $\frac{1}{8}\left(2^2 + 1^2\right) = \sfrac{5}{8}$, and
+              positions $-3$, $-1$ and $3$ have probability $\sfrac{1}{8}$ each.
+    \end{enumerate}
+
+    (b) To the right: the expected position after three steps is
+    $\frac{1}{8}\left(-3 - 1 + 5 \cdot 1 + 3\right) = \frac{1}{2}$. In the third step the two
+    amplitudes of $\ket{0,0}$ cancel and those of $\ket{0,1}$ add, so everything at position $0$
+    moves to the right.
+    \begin{center}
+        \begin{tabular}{lcccc}
+            \toprule
+            After $3$ steps            & $-3$           & $-1$           & $1$            & $3$            \\ \midrule
+            start $\ket{0,0}$ (class)  & $\sfrac{1}{8}$ & $\sfrac{5}{8}$ & $\sfrac{1}{8}$ & $\sfrac{1}{8}$ \\
+            start $\ket{0,1}$          & $\sfrac{1}{8}$ & $\sfrac{1}{8}$ & $\sfrac{5}{8}$ & $\sfrac{1}{8}$ \\
+            classical walk             & $\sfrac{1}{8}$ & $\sfrac{3}{8}$ & $\sfrac{3}{8}$ & $\sfrac{1}{8}$ \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    The start $\ket{0,1}$ gives the mirror image of the start $\ket{0,0}$.
+
+    (c) The map $R\ket{n,q} = \ket{-n,1-q}$ commutes with the step of the walk with coin $Y$, and
+    $R\ket{0,0} = \ket{0,1}$. So the state from $\ket{0,1}$ is $R$ applied to the state from
+    $\ket{0,0}$: position $n$ gets the probability that position $-n$ has for the start $\ket{0,0}$.
+    The class exercise gives $\sfrac{1}{8}, \sfrac{5}{8}, \sfrac{1}{8}, \sfrac{1}{8}$ at $-3, -1, 1, 3$
+    from $\ket{0,0}$, so from $\ket{0,1}$ the probabilities are
+    $\sfrac{1}{8}, \sfrac{1}{8}, \sfrac{5}{8}, \sfrac{1}{8}$. The coin $H$ does not commute with $R$;
+    for $H$ the mirror image is the result of the computation in (a).
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[A measurement after two steps]\label{pp:w10-measure}
+    The Hadamard walk starts in $\ket{0,0}$. After two steps we measure the position and the coin,
+    and start the walk again from the basis state $\ket{n,q}$ that we saw. Then we make one more step
+    and measure the position.
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the distribution of the final position.
+        \item Compare with three steps without the measurement in the middle. Why do the two
+              differ?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:onestep-1027}; \scr{ex:three-1027}; \scr{lem:classical-1027}}
+    (a) We follow the measurement and then the last step.
+    \begin{enumerate}
+        \item After two steps the state is
+              $\frac{1}{2}\left(\ket{-2,0} + \ket{0,0} + \ket{0,1} - \ket{2,1}\right)$. The
+              measurement shows each of the four basis states with probability $\sfrac{1}{4}$.
+        \item From a basis state $\ket{n,q}$, one step gives position $n - 1$ or $n + 1$, each with
+              probability $\sfrac{1}{2}$, for both values of $q$.
+        \item Add the cases. Position $-3$ is reached only from $\ket{-2,0}$:
+              $\frac{1}{4} \cdot \frac{1}{2} = \frac{1}{8}$. Position $-1$ is reached from
+              $\ket{-2,0}$, $\ket{0,0}$ and $\ket{0,1}$: $3 \cdot \frac{1}{8} = \frac{3}{8}$.
+              In the same way position $1$ has $\sfrac{3}{8}$ and position $3$ has $\sfrac{1}{8}$.
+    \end{enumerate}
+
+    (b) The three distributions are:
+    \begin{center}
+        \begin{tabular}{lcccc}
+            \toprule
+            Final position             & $-3$           & $-1$           & $1$            & $3$            \\ \midrule
+            measured after two steps   & $\sfrac{1}{8}$ & $\sfrac{3}{8}$ & $\sfrac{3}{8}$ & $\sfrac{1}{8}$ \\
+            not measured               & $\sfrac{1}{8}$ & $\sfrac{5}{8}$ & $\sfrac{1}{8}$ & $\sfrac{1}{8}$ \\
+            classical walk             & $\sfrac{1}{8}$ & $\sfrac{3}{8}$ & $\sfrac{3}{8}$ & $\sfrac{1}{8}$ \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    Without the measurement, $\ket{1,1}$ gets the amplitude
+    $\frac{1}{2} \cdot \frac{1}{\sqrt{2}}$ from $\ket{0,0}$ and
+    $\frac{1}{2} \cdot \left(-\frac{1}{\sqrt{2}}\right)$ from $\ket{0,1}$, and the two cancel. With
+    the measurement the walker is in one of the two states, not in both, and the two cases add as
+    probabilities: $\frac{1}{4} \cdot \frac{1}{2} + \frac{1}{4} \cdot \frac{1}{2}$. So the
+    measurement removes the interference, and the result is the classical walk. The quantum walk
+    measures only once, at the end.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[No coin, with a minus sign]\label{pp:w10-nocoin}
+    \leavevmode
+    \begin{enumerate}[label=(\alph*)]
+        \item Show that no unitary $U$ has
+              $U\ket{n} = \frac{1}{\sqrt{2}}\left(\ket{n-1} - \ket{n+1}\right)$ for all $n$.
+        \item Show the same for a walk that may also stay,
+              $U\ket{n} = \frac{1}{\sqrt{3}}\left(\ket{n-1} + \ket{n} + \ket{n+1}\right)$.
+        \item For the walk with the Hadamard coin, show that the images of $\ket{n,0}$ and
+              $\ket{n+2,0}$ under one step are orthogonal. What has the coin changed?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:nocoin-1027}; \scr{def:qwalk-1027}; \scr{lem:step-1027}}
+    A unitary preserves inner products, so orthogonal states must have orthogonal images.
+
+    (a) $\braket{0}{2} = 0$. The images
+    $U\ket{0} = \frac{1}{\sqrt{2}}\left(\ket{-1} - \ket{1}\right)$ and
+    $U\ket{2} = \frac{1}{\sqrt{2}}\left(\ket{1} - \ket{3}\right)$ share only $\ket{1}$, so their inner
+    product is $\left(-\frac{1}{\sqrt{2}}\right) \cdot \frac{1}{\sqrt{2}} = -\frac{1}{2} \neq 0$. The
+    minus sign does not help.
+
+    (b) $\braket{0}{1} = 0$. The images
+    $U\ket{0} = \frac{1}{\sqrt{3}}\left(\ket{-1} + \ket{0} + \ket{1}\right)$ and
+    $U\ket{1} = \frac{1}{\sqrt{3}}\left(\ket{0} + \ket{1} + \ket{2}\right)$ share $\ket{0}$ and
+    $\ket{1}$, so their inner product is $\frac{1}{3} + \frac{1}{3} = \frac{2}{3} \neq 0$.
+
+    Both are cases of the class exercise: with $U\ket{n} = a\ket{n-1} + b\ket{n} + c\ket{n+1}$, only
+    one of $a, b, c$ can be nonzero.
+
+    (c) $U\ket{n,0} = \frac{1}{\sqrt{2}}\left(\ket{n-1,0} + \ket{n+1,1}\right)$ and
+    $U\ket{n+2,0} = \frac{1}{\sqrt{2}}\left(\ket{n+1,0} + \ket{n+3,1}\right)$. Both have a term at
+    position $n + 1$, but with different coin values, and $\ket{n+1,1}$ and $\ket{n+1,0}$ are
+    orthogonal. So the inner product is $0$. The coin value says from which side the walker came, so
+    the step can be undone.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[Reaching distance $5$]\label{pp:w10-hitting}
+    \leavevmode
+    \begin{enumerate}[label=(\alph*)]
+        \item Give the distribution of the classical walk after $4$ steps and check that its
+              variance is $4$.
+        \item What is the expected number of steps until the classical walk is at $5$ or $-5$ for
+              the first time, from the start $0$ and from the start $3$?
+        \item Check the recurrence of the class exercise at position $4$.
+        \item Compare the classical and the quantum walk for distance $1000$.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{lem:classical-1027}; \scr{ex:hitting-1027}}
+    (a) By the lemma, $\prob{X_4 = n} = \binom{4}{(4+n)/2} \big/ 16$:
+    \begin{center}
+        \begin{tabular}{lccccc}
+            \toprule
+            Position    & $-4$            & $-2$            & $0$             & $2$             & $4$             \\ \midrule
+            Probability & $\sfrac{1}{16}$ & $\sfrac{4}{16}$ & $\sfrac{6}{16}$ & $\sfrac{4}{16}$ & $\sfrac{1}{16}$ \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    The mean is $0$, so the variance is
+    $\expectation{X_4^2} = \frac{1}{16}\left(16 \cdot 1 + 4 \cdot 4 + 0 \cdot 6 + 4 \cdot 4 + 16 \cdot 1\right) = 4$.
+
+    (b) With $d = 5$ the expected number of steps from position $i$ is $h_i = d^2 - i^2$. So
+    $h_0 = 25$ and $h_3 = 25 - 9 = 16$.
+
+    (c) $h_4 = 25 - 16 = 9$, and the recurrence gives
+    $1 + \frac{1}{2} h_3 + \frac{1}{2} h_5 = 1 + 8 + 0 = 9$.
+
+    (d) The classical walk needs $1000^2 = 10^6$ expected steps. The standard deviation of the
+    quantum walk grows like $t$ (stated in the scribe without proof), so it needs of order $1000$
+    steps: a quadratic speedup.
+\end{wsolution}
+\end{exercisebox}
+
+\subsection{Mixing and the Cost of the Search}
+
+For a connected $d$-regular graph that is not bipartite, $P = \frac{1}{d}A$ has the eigenvalues
+$1 = \lambda_1 > \lambda_2 \geq \dots \geq \lambda_n > -1$. The spectral gap is
+$\delta = 1 - \max\left(\abs{\lambda_2}, \abs{\lambda_n}\right)$, and
+$\norm{P^t v - u} \leq (1 - \delta)^t \leq e^{-\delta t}$. With $\eps = \sfrac{m}{n}$ the fraction
+of marked vertices, the costs are, up to constant factors,
+\[\text{classical: } S + \frac{1}{\eps}\left(C + \frac{1}{\delta}\, U\right),
+    \qquad
+    \text{quantum: } S + \frac{1}{\sqrt{\eps}}\left(C + \frac{1}{\sqrt{\delta}}\, U\right).\]
+The quantum search makes $k$ rounds, where $k$ is an integer closest to
+$\frac{\pi}{4\theta} - \frac{1}{2}$ and $\sin\theta = \sqrt{\eps}$.
+
+\begin{exercisebox}
+\begin{pproblem}[Mixing on $K_4$ and on $C_4$]\label{pp:w10-mixing}
+    \leavevmode
+    \begin{enumerate}[label=(\alph*)]
+        \item Find the eigenvalues of $P$ and the spectral gap for the complete graph $K_4$. How
+              many steps does the bound $e^{-\delta t} \leq 0.01$ ask for? How many steps does the
+              walk from one vertex really need for distance at most $0.01$?
+        \item Find the eigenvalues of $P$ for the cycle $C_4$ on the vertices $0, 1, 2, 3$. What
+              does the walk from vertex $0$ do?
+        \item What changes for the lazy walk on $C_4$, with the matrix $\frac{1}{2}(I + P)$?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{exa:complete-1029}; \scr{ex:mixing-1029}; \scr{cor:mixtime-1029}; \scr{ex:eigen-1029}}
+    The start distribution is $v$, and $u$ is the uniform distribution.
+
+    (a) The complete graph $K_4$ has $d = 3$.
+    \begin{enumerate}
+        \item $P = \frac{1}{3}(J - I)$, where $J$ is the matrix with all entries $1$. So $P\mathbf{1} = \mathbf{1}$, and $Pz = -\frac{1}{3}z$ for
+              every $z$ whose entries sum to $0$. The eigenvalues are
+              $1, -\frac{1}{3}, -\frac{1}{3}, -\frac{1}{3}$ and $\delta = 1 - \frac{1}{3} = \frac{2}{3}$.
+        \item The bound asks for $t \geq \frac{1}{\delta} \ln \frac{1}{0.01} = 1.5 \cdot 4.61 \approx 6.9$,
+              so $7$ steps.
+        \item Start at vertex $1$: $v = (1, 0, 0, 0)^T$ and
+              $v - u = \left(\frac{3}{4}, -\frac{1}{4}, -\frac{1}{4}, -\frac{1}{4}\right)^T$. Its
+              entries sum to $0$ and $Pu = u$, so
+              $P^t v - u = P^t(v - u) = \left(-\frac{1}{3}\right)^t (v - u)$ and
+              \[\norm{P^t v - u} = \frac{1}{3^t} \sqrt{\tfrac{9}{16} + \tfrac{3}{16}}
+                  = \frac{\sqrt{3}}{2 \cdot 3^t}.\]
+              This is $0.289$, $0.096$, $0.032$, $0.0107$, $0.0036$ for $t = 1, \dots, 5$. So $5$
+              steps are enough. The bound is safe but not exact.
+    \end{enumerate}
+
+    (b) $(Pz)(j) = \frac{1}{2}\left(z(j-1) + z(j+1)\right)$ with the indices modulo $4$.
+    \begin{center}
+        \begin{tabular}{lc}
+            \toprule
+            Eigenvector $z = \left(z(0), z(1), z(2), z(3)\right)$ & Eigenvalue \\ \midrule
+            $(1, 1, 1, 1)$                                        & $1$        \\
+            $(1, 0, -1, 0)$ and $(0, 1, 0, -1)$                   & $0$        \\
+            $(1, -1, 1, -1)$                                      & $-1$       \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    So $\lambda_4 = -1$ and $\delta = 1 - 1 = 0$: the bound says nothing. $C_4$ is bipartite with
+    the sides $\set{0, 2}$ and $\set{1, 3}$. The walk from $0$ is on $\set{1, 3}$ after an odd number
+    of steps and on $\set{0, 2}$ after an even number:
+    \[P^t v = \left(0, \tfrac{1}{2}, 0, \tfrac{1}{2}\right)^T \text{ for odd } t,
+        \qquad
+        P^t v = \left(\tfrac{1}{2}, 0, \tfrac{1}{2}, 0\right)^T \text{ for even } t \geq 2,\]
+    and $\norm{P^t v - u} = \sqrt{4 \cdot \frac{1}{16}} = \frac{1}{2}$ for all $t \geq 1$. The walk
+    does not converge. This is why the lecture asks for a graph that is not bipartite.
+
+    (c) The lazy walk has the same eigenvectors, with the eigenvalues $\frac{1}{2}(1 + \lambda_i)$:
+    $1, \frac{1}{2}, \frac{1}{2}, 0$. Its gap is $1 - \frac{1}{2} = \frac{1}{2}$, so it converges:
+    $\norm{\left(\frac{1}{2}(I + P)\right)^t v - u} \leq \left(\frac{1}{2}\right)^t$. After one step
+    from vertex $0$ the distribution is $\left(\frac{1}{2}, \frac{1}{4}, 0, \frac{1}{4}\right)^T$, at
+    distance $\sqrt{\frac{1}{16} + \frac{1}{16}} \approx 0.354$ from $u$.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[The costs with numbers]\label{pp:w10-costs}
+    A regular graph has $n = 10{,}000$ vertices, $m = 4$ of them marked, and spectral gap
+    $\delta = \sfrac{1}{25}$. The costs are $S = 10$, $C = 3$ and $U = 1$.
+    \begin{enumerate}[label=(\alph*)]
+        \item Bound the expected cost of the classical search.
+        \item Give the cost of the quantum walk search.
+        \item How many rounds does the quantum search make, and what is its success probability?
+        \item How do (a) and (b) change with $16$ marked vertices?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{thm:classical-cost-1029}; \scr{thm:qcost-1029}; \scr{ex:rounds-1029}}
+    (a) $\eps = \sfrac{4}{10{,}000} = \sfrac{1}{2500}$, so the expected number of checks is $2500$.
+    Each walk has $\ceil{\sfrac{1}{\delta}} = 25$ steps. The expected cost is at most
+    $10 + 2500 \cdot (3 + 25) = 70{,}010$.
+
+    (b) $\sfrac{1}{\sqrt{\eps}} = 50$ and $\sfrac{1}{\sqrt{\delta}} = 5$, so the cost is of order
+    $10 + 50 \cdot (3 + 5) = 410$.
+
+    (c) $\sin\theta = \sqrt{\eps} = 0.02$, so $\theta \approx 0.0200$ and
+    $\frac{\pi}{4\theta} - \frac{1}{2} \approx 38.77$. So $k = 39$ rounds, and the success probability
+    is $\sin^2(79\theta) = \sin^2(1.580) \approx 0.9999$, above $1 - \eps = 0.9996$.
+
+    (d) $\eps = \sfrac{1}{625}$. Classical: $10 + 625 \cdot 28 = 17{,}510$, a quarter of the checks.
+    Quantum: $10 + 25 \cdot 8 = 210$, half of the rounds.
+    \begin{center}
+        \begin{tabular}{lcc}
+            \toprule
+            Marked vertices & Classical   & Quantum \\ \midrule
+            $4$             & $70{,}010$  & $410$   \\
+            $16$            & $17{,}510$  & $210$   \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    The quantum numbers are orders of magnitude, since the theorem gives the cost only up to a
+    constant factor.
+\end{wsolution}
+\end{exercisebox}
+
+\subsection{The Johnson Graph and Element Distinctness}
+
+The vertices of $J(n, r)$ are the $r$-element subsets of $\set{1, \dots, n}$, and two subsets are
+adjacent if they share $r - 1$ elements. It has $\binom{n}{r}$ vertices, degree $r(n - r)$ and, for
+$2 \leq r \leq \sfrac{n}{2}$ and $n \geq 6$, spectral gap $\delta = \frac{n}{r(n-r)}$. For element
+distinctness with exactly one collision, $\eps = \frac{r(r-1)}{n(n-1)}$, and in queries $S = r + 1$,
+$C = 0$ and $U = \bigO{1}$. The quantum walk uses $\bigO{r + \sfrac{n}{\sqrt{r}}}$ queries.
+
+\begin{exercisebox}
+\begin{pproblem}[The graph $J(6, 2)$]\label{pp:w10-johnson}
+    Let $n = 6$ and $r = 2$, and let $x_3 = x_5$ be the only collision.
+    \begin{enumerate}[label=(\alph*)]
+        \item How many vertices does $J(6, 2)$ have, and how many neighbours has each? List the
+              neighbours of $\set{1, 2}$.
+        \item Which vertices are marked? Find $\eps$ and $\delta$.
+        \item A walk starts at $\set{1, 2}$. How many steps does it need at least to reach a marked
+              vertex? With which probability is it at a marked vertex after two steps?
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:johnson-degree-1029}; \scr{ex:ed-eps-1029}; \scr{eq:johnson-gap-1029}}
+    (a) $\binom{6}{2} = 15$ vertices, each with $r(n - r) = 2 \cdot 4 = 8$ neighbours. Removing $2$
+    from $\set{1, 2}$ gives $\set{1,3}, \set{1,4}, \set{1,5}, \set{1,6}$, and removing $1$ gives
+    $\set{2,3}, \set{2,4}, \set{2,5}, \set{2,6}$. The other $15 - 1 - 8 = 6$ vertices are the
+    $2$-element subsets of $\set{3, 4, 5, 6}$, which share no element with $\set{1, 2}$.
+
+    (b) A vertex is marked if it contains $3$ and $5$, so only $\set{3, 5}$ is marked and
+    $\eps = \sfrac{1}{15}$. The formula gives the same:
+    $\frac{r(r-1)}{n(n-1)} = \frac{2 \cdot 1}{6 \cdot 5} = \frac{1}{15}$. The gap is
+    $\delta = \frac{6}{2 \cdot 4} = \frac{3}{4}$.
+
+    (c) The marked vertex is $\set{3, 5}$.
+    \begin{enumerate}
+        \item $\set{1, 2}$ and $\set{3, 5}$ share no element, so they are not adjacent. Each step
+              changes one element, so the walk needs at least $2$ steps.
+        \item The first step must bring in $3$ or $5$: the vertices
+              $\set{1,3}, \set{1,5}, \set{2,3}, \set{2,5}$, which are $4$ of the $8$ neighbours.
+              Probability $\sfrac{1}{2}$.
+        \item The second step must remove the old element and add the missing one of $3, 5$. This
+              is $1$ of the $8$ neighbours. Probability $\sfrac{1}{8}$.
+        \item So the walk is at $\set{3, 5}$ after two steps with probability
+              $\frac{1}{2} \cdot \frac{1}{8} = \frac{1}{16}$.
+    \end{enumerate}
+    The uniform distribution gives $\sfrac{1}{15}$. Two steps already come close, which fits the
+    large gap $\delta = \sfrac{3}{4}$.
+\end{wsolution}
+\end{exercisebox}
+
+\begin{exercisebox}
+\begin{pproblem}[Choosing $r$ for $n = 10^6$]\label{pp:w10-chooser}
+    Element distinctness with $n = 10^6$ values and one collision.
+    \begin{enumerate}[label=(\alph*)]
+        \item Evaluate $r + \sfrac{n}{\sqrt{r}}$ for $r = 10^2, 10^3, 10^4, 10^5$ and $5 \cdot 10^5$.
+              Which $r$ is best?
+        \item What goes wrong for a small $r$, and what for a large $r$?
+        \item For $r = 10^4$, compare the classical walk with the quantum walk. Take $U = 1$.
+    \end{enumerate}
+\end{pproblem}
+\tcblower
+\begin{wsolution}
+    \uses{\scr{ex:ed-cost-1029}; \scr{exa:ed-1029}}
+    (a) The two terms and their sum:
+    \begin{center}
+        \begin{tabular}{rrrr}
+            \toprule
+            $r$             & Setup, about $r$ & Walk, about $\sfrac{n}{\sqrt{r}}$ & Sum         \\ \midrule
+            $100$           & $100$            & $100{,}000$                       & $100{,}100$ \\
+            $1000$          & $1000$           & $31{,}623$                        & $32{,}623$  \\
+            $10{,}000$      & $10{,}000$       & $10{,}000$                        & $20{,}000$  \\
+            $100{,}000$     & $100{,}000$      & $3162$                            & $103{,}162$ \\
+            $500{,}000$     & $500{,}000$      & $1414$                            & $501{,}414$ \\ \bottomrule
+        \end{tabular}
+    \end{center}
+    The best is $r = 10^4 = n^{2/3}$, where the two terms are equal: about $2 \cdot 10^4$ queries up
+    to a constant factor, where the classical algorithm queries all $10^6$ values.
+
+    (b) For a small $r$ the setup is cheap, but a set of $r$ indices rarely contains both indices of
+    the collision: $\sfrac{1}{\sqrt{\eps}} \approx \sfrac{n}{r}$ rounds are needed, and the term
+    $\sfrac{n}{\sqrt{r}}$ is large. For a large $r$ few rounds are needed, but the setup alone
+    costs $r$ queries.
+
+    (c) Both walks have $S = r + 1 \approx 10^4$ and $C = 0$.
+    \begin{enumerate}
+        \item $\frac{1}{\eps} = \frac{n(n-1)}{r(r-1)} = \frac{10^6 \cdot 999{,}999}{10^4 \cdot 9999} \approx 10{,}001$
+              and $\frac{1}{\delta} = \frac{r(n-r)}{n} = 9900$.
+        \item Classical walk: $S + \frac{1}{\eps} \cdot \frac{1}{\delta}\, U \approx 10^4 + 10{,}001 \cdot 9900 \approx 9.9 \cdot 10^7$
+              queries. This is more than the $10^6$ queries that read all values.
+        \item Quantum walk: $\frac{1}{\sqrt{\eps}} \approx 100$ and
+              $\frac{1}{\sqrt{\delta}} \approx 99.5$, so the cost is of order
+              $10^4 + 100 \cdot 99.5 \approx 2 \cdot 10^4$ queries.
+    \end{enumerate}
+    The product $\frac{1}{\eps} \cdot \frac{1}{\delta} \approx \frac{n^2}{r}$ is too large for the
+    classical walk. The quantum walk pays only its square root, $\sfrac{n}{\sqrt{r}}$.
+\end{wsolution}
+\end{exercisebox}
